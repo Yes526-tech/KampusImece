@@ -32,6 +32,17 @@ public class AppUser
     /// </summary>
     public bool IsCoordinator { get; set; } = false;
 
+    /// <summary>
+    /// Etkinlik açma yetkisi (öğretim görevlisi, dekan vb.). Yalnızca koordinatör verebilir.
+    /// </summary>
+    public bool CanOrganizeActivities { get; set; } = false;
+
+    /// <summary>
+    /// Yetkili unvanı (örn: "Öğretim Görevlisi", "Dekan")
+    /// </summary>
+    [MaxLength(80)]
+    public string? AcademicTitle { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     /// <summary>
@@ -61,4 +72,6 @@ public class AppUser
     public ICollection<CleanupEvent> CreatedEvents { get; set; } = new List<CleanupEvent>();
     public ICollection<EventParticipation> Participations { get; set; } = new List<EventParticipation>();
     public ICollection<EventReport> SubmittedReports { get; set; } = new List<EventReport>();
+    public ICollection<CampusActivity> OrganizedActivities { get; set; } = new List<CampusActivity>();
+    public ICollection<ActivityParticipation> ActivityParticipations { get; set; } = new List<ActivityParticipation>();
 }

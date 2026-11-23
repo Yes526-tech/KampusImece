@@ -22,11 +22,45 @@ namespace KampusImece.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("KampusImece.Models.Entities.ActivityParticipation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ActivityId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("ActivityParticipations");
+                });
+
             modelBuilder.Entity("KampusImece.Models.Entities.AppUser", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<string>("AcademicTitle")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<bool>("CanOrganizeActivities")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp without time zone");
@@ -89,6 +123,58 @@ namespace KampusImece.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("KampusImece.Models.Entities.CampusActivity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("Capacity")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<bool>("FreeMealProvided")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsCancelled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("LocationName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("MealDescription")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<Guid>("OrganizerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ScheduledAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizerId");
+
+                    b.HasIndex("ScheduledAt");
+
+                    b.ToTable("CampusActivities");
                 });
 
             modelBuilder.Entity("KampusImece.Models.Entities.CleanupEvent", b =>
@@ -237,6 +323,36 @@ namespace KampusImece.Migrations
                     b.ToTable("EventReports");
                 });
 
+            modelBuilder.Entity("KampusImece.Models.Entities.ActivityParticipation", b =>
+                {
+                    b.HasOne("KampusImece.Models.Entities.CampusActivity", "Activity")
+                        .WithMany("Participations")
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("KampusImece.Models.Entities.AppUser", "User")
+                        .WithMany("ActivityParticipations")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Activity");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("KampusImece.Models.Entities.CampusActivity", b =>
+                {
+                    b.HasOne("KampusImece.Models.Entities.AppUser", "Organizer")
+                        .WithMany("OrganizedActivities")
+                        .HasForeignKey("OrganizerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Organizer");
+                });
+
             modelBuilder.Entity("KampusImece.Models.Entities.CleanupEvent", b =>
                 {
                     b.HasOne("KampusImece.Models.Entities.AppUser", "Creator")
@@ -295,11 +411,20 @@ namespace KampusImece.Migrations
 
             modelBuilder.Entity("KampusImece.Models.Entities.AppUser", b =>
                 {
+                    b.Navigation("ActivityParticipations");
+
                     b.Navigation("CreatedEvents");
+
+                    b.Navigation("OrganizedActivities");
 
                     b.Navigation("Participations");
 
                     b.Navigation("SubmittedReports");
+                });
+
+            modelBuilder.Entity("KampusImece.Models.Entities.CampusActivity", b =>
+                {
+                    b.Navigation("Participations");
                 });
 
             modelBuilder.Entity("KampusImece.Models.Entities.CleanupEvent", b =>

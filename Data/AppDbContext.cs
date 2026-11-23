@@ -13,6 +13,8 @@ public class AppDbContext : DbContext
     public DbSet<CleanupEvent> CleanupEvents => Set<CleanupEvent>();
     public DbSet<EventParticipation> EventParticipations => Set<EventParticipation>();
     public DbSet<EventReport> EventReports => Set<EventReport>();
+    public DbSet<CampusActivity> CampusActivities => Set<CampusActivity>();
+    public DbSet<ActivityParticipation> ActivityParticipations => Set<ActivityParticipation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -50,6 +52,13 @@ public class AppDbContext : DbContext
 
             entity.Property(u => u.IsCoordinator)
                 .HasDefaultValue(false);
+
+            entity.Property(u => u.CanOrganizeActivities)
+                .HasDefaultValue(false);
+
+            entity.Property(u => u.AcademicTitle)
+                .HasMaxLength(80)
+                .IsRequired(false);
 
             entity.Property(u => u.CreatedAt)
                 .IsRequired();
@@ -194,6 +203,45 @@ public class AppDbContext : DbContext
                 .WithMany()
                 .HasForeignKey(r => r.ReviewedByUserId)
                 .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        // CampusActivity Configuration
+        modelBuilder.Entity<CampusActivity>(entity =>
+        {
+            entity.HasKey(a => a.Id);
+
+            entity.Property(a => a.Title).IsRequired().HasMaxLength(150);
+            entity.Property(a => a.Description).IsRequired().HasMaxLength(2000);
+            entity.Property(a => a.LocationName).IsRequired().HasMaxLength(200);
+            entity.Property(a => a.MealDescription).HasMaxLength(300).IsRequired(false);
+            entity.Property(a => a.ScheduledAt).IsRequired();
+            entity.Property(a => a.CreatedAt).IsRequired();
+
+            entity.HasIndex(a => a.ScheduledAt);
+
+            entity.HasOne(a => a.Organizer)
+                .WithMany(u => u.OrganizedActivities)
+                .HasForeignKey(a => a.OrganizerId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ActivityParticipation Configuration
+        modelBuilder.Entity<ActivityParticipation>(entity =>
+        {
+            entity.HasKey(p => p.Id);
+
+            entity.HasOne(p => p.Activity)
+                .WithMany(a => a.Participations)
+                .HasForeignKey(p => p.ActivityId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(p => p.User)
+                .WithMany(u => u.ActivityParticipations)
+                .HasForeignKey(p => p.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Bir kullanıcı aynı etkinliğe sadece 1 kez katılabilir
+            entity.HasIndex(p => new { p.ActivityId, p.UserId }).IsUnique();
         });
     }
 }

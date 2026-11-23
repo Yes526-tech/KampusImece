@@ -272,6 +272,7 @@
                             <th class="py-3 px-4 font-medium text-center">Güvenilirlik</th>
                             <th class="py-3 px-4 font-medium text-center">İlan / Katılım</th>
                             <th class="py-3 px-4 font-medium text-center">KVKK Onayı</th>
+                            <th class="py-3 px-4 font-medium">Etkinlik Yetkisi</th>
                             <th class="py-3 px-4 font-medium text-right">İşlem</th>
                         </tr>
                     </thead>
@@ -341,6 +342,23 @@
                                             Onaysız
                                         </span>
                                     }
+                                </td>
+
+                                <td class="py-3 px-4 text-left">
+                                    <form asp-action="SetOrganizer" asp-route-id="@user.UserId" method="post" class="flex items-center gap-1.5">
+                                        @Html.AntiForgeryToken()
+                                        <input type="text" name="title" value="@user.AcademicTitle" maxlength="80" placeholder="Unvan (Dekan, Öğr. Gör.)"
+                                               class="w-36 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-[11px] text-slate-800 dark:text-slate-100" />
+                                        @if (user.CanOrganizeActivities)
+                                        {
+                                            <button type="submit" name="enable" value="true" class="py-1 px-2 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold">Güncelle</button>
+                                            <button type="submit" name="enable" value="false" class="py-1 px-2 rounded-lg border border-rose-200 text-rose-600 text-[11px] font-semibold">Al</button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" name="enable" value="true" class="py-1 px-2 rounded-lg border border-emerald-300 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold">Yetki Ver</button>
+                                        }
+                                    </form>
                                 </td>
 
                                 <td class="py-3 px-4 text-right">
