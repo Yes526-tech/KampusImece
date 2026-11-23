@@ -9,7 +9,7 @@ namespace KampusImece.Controllers;
 /// <summary>
 /// Girişten sonra gösterilen tanıtım (reklam) sayfası.
 /// </summary>
-[Authorize]
+[AllowAnonymous]
 public class WelcomeController : Controller
 {
     private readonly AppDbContext _context;
@@ -22,6 +22,12 @@ public class WelcomeController : Controller
     [HttpGet]
     public async Task<IActionResult> Index()
     {
+        // Giriş yapmış kullanıcı doğrudan ana sayfayı (harita) görür
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", "Events");
+        }
+
         ViewBag.Volunteers = await _context.Users.CountAsync();
         ViewBag.Cleaned = await _context.CleanupEvents.CountAsync(e => e.Status == EventStatus.Completed);
         ViewBag.Activities = await _context.CampusActivities.CountAsync(a => !a.IsCancelled && a.ScheduledAt >= DateTime.Now);

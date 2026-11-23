@@ -188,7 +188,7 @@ public class AuthController : Controller
             new AuthenticationProperties { IsPersistent = false, ExpiresUtc = DateTimeOffset.UtcNow.AddHours(8) });
 
         TempData["SuccessMessage"] = "Hesabınız başarıyla oluşturuldu! Kampüs İmece'ye hoş geldiniz.";
-        return RedirectToAction("Index", "Welcome");
+        return RedirectToAction("Index", "Events");
     }
 
     [HttpPost]
@@ -214,6 +214,6 @@ public class AuthController : Controller
             return Redirect(returnUrl);
         }
 
-        return RedirectToAction("Index", "Welcome");
+        return RedirectToAction("Index", "Events");
     }
 }

@@ -1,6 +1,5 @@
 @{
     ViewData["Title"] = "Hoş Geldiniz";
-    var name = User.Identity?.Name?.Split(' ').FirstOrDefault() ?? "";
 }
 <style>
     @@keyframes floaty { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-24px) scale(1.06); } }
@@ -31,7 +30,7 @@
 
         <div class="relative max-w-3xl mx-auto text-center hero-in">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-semibold border border-white/25">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-200"></i> Hoş geldin, @name
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-200"></i> Selçuk Üniversitesi Topluma Hizmet Projesi
             </div>
             <h1 class="mt-5 text-4xl sm:text-6xl font-extrabold tracking-tight leading-tight">
                 Kampüsü <span class="shine-text">birlikte</span><br />güzelleştiriyoruz
@@ -40,11 +39,11 @@
                 Kirlilik noktalarını haritada bildir, temizliğe katıl, öğretim görevlileri ve dekanlarla birlikte etkinliklerde buluş. Mangal da var, ücretsiz yemek de.
             </p>
             <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-                <a asp-controller="Activities" asp-action="Index" class="cta-pulse inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white text-emerald-800 text-sm font-bold shadow-lg hover:scale-105 transition-transform">
-                    <i data-lucide="calendar-heart" class="w-4 h-4"></i> Etkinliklere Göz At
+                <a asp-controller="Auth" asp-action="Register" class="cta-pulse inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white text-emerald-800 text-sm font-bold shadow-lg hover:scale-105 transition-transform">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i> Kayıt Ol
                 </a>
-                <a asp-controller="Events" asp-action="Index" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white/15 border border-white/30 backdrop-blur text-white text-sm font-semibold hover:bg-white/25 transition">
-                    <i data-lucide="map" class="w-4 h-4"></i> Haritaya Git
+                <a asp-controller="Auth" asp-action="Login" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white/15 border border-white/30 backdrop-blur text-white text-sm font-semibold hover:bg-white/25 transition">
+                    <i data-lucide="log-in" class="w-4 h-4"></i> Giriş Yap
                 </a>
             </div>
         </div>
@@ -93,8 +92,8 @@
     <section class="reveal relative overflow-hidden rounded-3xl bg-slate-900 text-white p-8 text-center">
         <div class="blob w-52 h-52 bg-emerald-500 -top-10 left-1/4" style="opacity:.3"></div>
         <h2 class="relative text-xl sm:text-2xl font-extrabold">Bir sonraki imece seni bekliyor</h2>
-        <a asp-controller="Activities" asp-action="Index" class="relative mt-5 inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-900 text-sm font-bold transition hover:scale-105">
-            Hemen Katıl <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        <a asp-controller="Auth" asp-action="Register" class="relative mt-5 inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-900 text-sm font-bold transition hover:scale-105">
+            Hemen Kayıt Ol <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </a>
     </section>
 </div>

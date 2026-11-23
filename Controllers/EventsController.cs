@@ -40,6 +40,12 @@ public class EventsController : Controller
     [Route("Events/Index")]
     public async Task<IActionResult> Index()
     {
+        // Giriş yapmamış ziyaretçi önce tanıtım sayfasını görür
+        if (User.Identity?.IsAuthenticated != true)
+        {
+            return RedirectToAction("Index", "Welcome");
+        }
+
         // Özet istatistikler
         ViewBag.TotalEvents = await _context.CleanupEvents.CountAsync();
         ViewBag.OpenEvents = await _context.CleanupEvents.CountAsync(e => e.Status == EventStatus.Open);
