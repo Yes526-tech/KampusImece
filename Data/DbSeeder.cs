@@ -19,15 +19,18 @@ public static class DbSeeder
         }
 
         passwordHasher ??= new PasswordHasher();
-        var adminPassword = "Admin123!";
-        var adminPasswordHash = passwordHasher.HashPassword(adminPassword);
+        // Yönetici şifresi koda yazılmaz: ADMIN_PASSWORD ortam değişkeninden okunur.
+        // Yalnızca yerel geliştirmede (Development) değişken yoksa varsayılan şifre kullanılır.
+        var isDevelopment = string.Equals(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"), "Development", StringComparison.OrdinalIgnoreCase);
+        var adminPassword = Environment.GetEnvironmentVariable("ADMIN_PASSWORD") ?? (isDevelopment ? "Admin123!" : null);
+        var adminPasswordHash = adminPassword != null ? passwordHasher.HashPassword(adminPassword) : null;
 
         // 1. TEKİL YÖNETİCİ (ADMIN / KOORDİNATÖR) HESAPLARI
         var adminEmail = "admin@kampusimece.com";
         var personalEmail = "ysert20051@gmail.com";
 
         var adminUser = await context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == adminEmail);
-        if (adminUser == null)
+        if (adminUser == null && adminPasswordHash != null)
         {
             adminUser = new AppUser
             {
@@ -47,14 +50,17 @@ public static class DbSeeder
             adminUser.KvkkConsentHash = passwordHasher.ComputeKvkkAuditHash(adminUser.Id, adminUser.Email, adminUser.StudentNumber, adminUser.KvkkApprovedAt, adminUser.KvkkVersion);
             context.Users.Add(adminUser);
         }
-        else
+        else if (adminUser != null)
         {
             adminUser.IsCoordinator = true;
-            adminUser.PasswordHash = adminPasswordHash;
+            if (adminPasswordHash != null)
+            {
+                adminUser.PasswordHash = adminPasswordHash;
+            }
         }
 
         var personalUser = await context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == personalEmail);
-        if (personalUser == null)
+        if (personalUser == null && adminPasswordHash != null)
         {
             personalUser = new AppUser
             {
@@ -74,16 +80,19 @@ public static class DbSeeder
             personalUser.KvkkConsentHash = passwordHasher.ComputeKvkkAuditHash(personalUser.Id, personalUser.Email, personalUser.StudentNumber, personalUser.KvkkApprovedAt, personalUser.KvkkVersion);
             context.Users.Add(personalUser);
         }
-        else
+        else if (personalUser != null)
         {
             personalUser.IsCoordinator = true;
-            personalUser.PasswordHash = adminPasswordHash;
+            if (adminPasswordHash != null)
+            {
+                personalUser.PasswordHash = adminPasswordHash;
+            }
         }
 
         await context.SaveChangesAsync();
 
         // 2. KAMPÜS KİRLİLİK NOKTALARI (Başlangıçta haritada açık noktaların bulunması için)
-        if (!await context.CleanupEvents.AnyAsync())
+        if (adminUser != null && !await context.CleanupEvents.AnyAsync())
         {
             var event1 = new CleanupEvent
             {

@@ -56,6 +56,9 @@ public class AppDbContext : DbContext
             entity.Property(u => u.CanOrganizeActivities)
                 .HasDefaultValue(false);
 
+            entity.Property(u => u.IsInstructor)
+                .HasDefaultValue(false);
+
             entity.Property(u => u.AcademicTitle)
                 .HasMaxLength(80)
                 .IsRequired(false);

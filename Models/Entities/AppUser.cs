@@ -38,6 +38,11 @@ public class AppUser
     public bool CanOrganizeActivities { get; set; } = false;
 
     /// <summary>
+    /// Kayıt sırasında "öğretim görevlisi / akademik personel" olarak başvurdu mu? (Yetki koordinatör onayıyla verilir.)
+    /// </summary>
+    public bool IsInstructor { get; set; } = false;
+
+    /// <summary>
     /// Yetkili unvanı (örn: "Öğretim Görevlisi", "Dekan")
     /// </summary>
     [MaxLength(80)]

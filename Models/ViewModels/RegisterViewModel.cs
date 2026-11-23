@@ -18,7 +18,15 @@ public class RegisterViewModel
         set => _fullName = value?.Trim() ?? string.Empty; 
     }
 
-    [Required(ErrorMessage = "Öğrenci numarası zorunludur.")]
+    /// <summary>"Student" veya "Instructor"</summary>
+    [Required]
+    [RegularExpression("^(Student|Instructor)$", ErrorMessage = "Lütfen öğrenci mi öğretim görevlisi mi olduğunuzu seçin.")]
+    public string UserType { get; set; } = "Student";
+
+    [MaxLength(80, ErrorMessage = "Unvan en fazla 80 karakter olabilir.")]
+    [Display(Name = "Unvan / Görev")]
+    public string? AcademicTitle { get; set; }
+
     [MaxLength(20, ErrorMessage = "Öğrenci numarası en fazla 20 karakter olabilir.")]
     [Display(Name = "Öğrenci Numarası")]
     public string StudentNumber 
@@ -30,7 +38,7 @@ public class RegisterViewModel
     [Required(ErrorMessage = "E-posta adresi zorunludur.")]
     [EmailAddress(ErrorMessage = "Geçerli bir üniversite e-posta adresi giriniz.")]
     [MaxLength(150)]
-    [Display(Name = "Öğrenci E-posta (@ogr.selcuk.edu.tr)")]
+    [Display(Name = "Üniversite E-posta")]
     public string Email 
     { 
         get => _email; 

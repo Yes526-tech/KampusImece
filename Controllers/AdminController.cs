@@ -90,6 +90,7 @@ public class AdminController : Controller
                 PhoneNumber = u.PhoneNumber,
                 IsCoordinator = u.IsCoordinator,
                 CanOrganizeActivities = u.CanOrganizeActivities,
+                IsInstructor = u.IsInstructor,
                 AcademicTitle = u.AcademicTitle,
                 ReliabilityScore = u.ReliabilityScore,
                 CreatedEventsCount = u.CreatedEvents.Count,
@@ -354,6 +355,40 @@ public class AdminController : Controller
         TempData["SuccessMessage"] = enable
             ? $"\"{user.FullName}\" artık etkinlik açabilir. (Yeni yetki, kullanıcının yeniden giriş yapmasıyla menüde görünür.)"
             : $"\"{user.FullName}\" kullanıcısının etkinlik yetkisi kaldırıldı.";
+        return RedirectToAction(nameof(Index), new { tab = "users" });
+    }
+
+    /// <summary>
+    /// Kullanıcıya yönetim paneli (koordinatör) yetkisi ver / al (örn: dekan).
+    /// </summary>
+    [HttpPost("Users/{id}/Coordinator")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetCoordinator(Guid id, bool enable)
+    {
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
+        if (user == null)
+        {
+            TempData["ErrorMessage"] = "Kullanıcı bulunamadı.";
+            return RedirectToAction(nameof(Index), new { tab = "users" });
+        }
+
+        if (!enable && (GetCurrentUserId() == id ||
+            user.Email.Equals("ysert20051@gmail.com", StringComparison.OrdinalIgnoreCase) ||
+            user.Email.Equals("233311021@ogr.selcuk.edu.tr", StringComparison.OrdinalIgnoreCase) ||
+            user.Email.Equals("233311070@ogr.selcuk.edu.tr", StringComparison.OrdinalIgnoreCase) ||
+            user.Email.Equals("admin@kampusimece.com", StringComparison.OrdinalIgnoreCase)))
+        {
+            TempData["ErrorMessage"] = "Ana yönetici hesaplarının veya kendi hesabınızın yönetici yetkisi kaldırılamaz.";
+            return RedirectToAction(nameof(Index), new { tab = "users" });
+        }
+
+        user.IsCoordinator = enable;
+        await _context.SaveChangesAsync();
+
+        _logger.LogWarning("Yönetici yetkisi değiştirildi: UserId={UserId}, Enable={Enable}, ModeratorId={ModId}", id, enable, GetCurrentUserId());
+        TempData["SuccessMessage"] = enable
+            ? $"\"{user.FullName}\" artık yönetim paneline erişebilir (yeniden girişte etkinleşir)."
+            : $"\"{user.FullName}\" kullanıcısının yönetici yetkisi kaldırıldı.";
         return RedirectToAction(nameof(Index), new { tab = "users" });
     }
 }

@@ -119,6 +119,29 @@ public class AuthController : Controller
         }
 
         var normalizedEmail = model.Email.Trim().ToLowerInvariant();
+        var isInstructor = model.UserType == "Instructor";
+
+        // Kullanıcı tipine göre zorunlu alanlar
+        if (isInstructor)
+        {
+            if (string.IsNullOrWhiteSpace(model.AcademicTitle))
+            {
+                ModelState.AddModelError("AcademicTitle", "Unvan / görev zorunludur (örn: Öğretim Görevlisi, Dekan).");
+            }
+            if (!normalizedEmail.EndsWith("@selcuk.edu.tr") || normalizedEmail.EndsWith("@ogr.selcuk.edu.tr"))
+            {
+                ModelState.AddModelError("Email", "Öğretim görevlileri @selcuk.edu.tr uzantılı kurumsal e-posta ile kayıt olmalıdır.");
+            }
+        }
+        else if (string.IsNullOrWhiteSpace(model.StudentNumber))
+        {
+            ModelState.AddModelError("StudentNumber", "Öğrenci numarası zorunludur.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
 
         // E-posta benzersizlik kontrolü
         if (await _context.Users.AnyAsync(u => u.Email.ToLower() == normalizedEmail))
@@ -127,9 +150,11 @@ public class AuthController : Controller
             return View(model);
         }
 
-        // Öğrenci numarası benzersizlik kontrolü
-        var normalizedStudentNo = model.StudentNumber.Trim();
-        if (await _context.Users.AnyAsync(u => u.StudentNumber == normalizedStudentNo))
+        // Öğrenci numarası benzersizlik kontrolü (öğretim görevlilerine sistem içi benzersiz bir kimlik atanır)
+        var normalizedStudentNo = isInstructor
+            ? "HOC-" + Guid.NewGuid().ToString("N")[..12]
+            : model.StudentNumber.Trim();
+        if (!isInstructor && await _context.Users.AnyAsync(u => u.StudentNumber == normalizedStudentNo))
         {
             ModelState.AddModelError("StudentNumber", "Bu öğrenci numarası ile kayıtlı bir hesap zaten bulunmaktadır.");
             return View(model);
@@ -157,6 +182,8 @@ public class AuthController : Controller
             PasswordHash = hashedPassword,
             ReliabilityScore = 100,
             IsCoordinator = isCoordinator,
+            IsInstructor = isInstructor,
+            AcademicTitle = isInstructor ? model.AcademicTitle!.Trim() : null,
             CreatedAt = approvedAt,
             IsKvkkApproved = true,
             KvkkApprovedAt = approvedAt,
