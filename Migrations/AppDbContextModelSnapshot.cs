@@ -80,6 +80,11 @@ namespace KampusImece.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false);
 
+                    b.Property<bool>("IsInstructor")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
                     b.Property<bool>("IsKvkkApproved")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
