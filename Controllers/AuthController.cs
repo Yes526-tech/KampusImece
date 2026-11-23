@@ -68,6 +68,11 @@ public class AuthController : Controller
             new("IsCoordinator", user.IsCoordinator ? "true" : "false")
         };
 
+        if (user.CanOrganizeActivities)
+        {
+            claims.Add(new Claim(ClaimTypes.Role, "Organizer"));
+        }
+
         var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         var authProperties = new AuthenticationProperties
         {

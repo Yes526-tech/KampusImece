@@ -71,6 +71,8 @@ public class AdminUserItemDto
     public string StudentNumber { get; set; } = string.Empty;
     public string? PhoneNumber { get; set; }
     public bool IsCoordinator { get; set; }
+    public bool CanOrganizeActivities { get; set; }
+    public string? AcademicTitle { get; set; }
     public int ReliabilityScore { get; set; }
     public int CreatedEventsCount { get; set; }
     public int JoinedEventsCount { get; set; }

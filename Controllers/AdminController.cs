@@ -89,6 +89,8 @@ public class AdminController : Controller
                 StudentNumber = u.StudentNumber,
                 PhoneNumber = u.PhoneNumber,
                 IsCoordinator = u.IsCoordinator,
+                CanOrganizeActivities = u.CanOrganizeActivities,
+                AcademicTitle = u.AcademicTitle,
                 ReliabilityScore = u.ReliabilityScore,
                 CreatedEventsCount = u.CreatedEvents.Count,
                 JoinedEventsCount = u.Participations.Count,
@@ -319,6 +321,39 @@ public class AdminController : Controller
             id, userName, currentUserId);
 
         TempData["SuccessMessage"] = $"\"{userName}\" isimli kullanıcı ve ilişkili tüm verileri sistemden başarıyla çıkarıldı.";
+        return RedirectToAction(nameof(Index), new { tab = "users" });
+    }
+
+    /// <summary>
+    /// Kullanıcıya etkinlik açma yetkisi ver / al (öğretim görevlisi, dekan vb.)
+    /// </summary>
+    [HttpPost("Users/{id}/Organizer")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetOrganizer(Guid id, bool enable, string? title)
+    {
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
+        if (user == null)
+        {
+            TempData["ErrorMessage"] = "Kullanıcı bulunamadı.";
+            return RedirectToAction(nameof(Index), new { tab = "users" });
+        }
+
+        var cleanTitle = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
+        if (cleanTitle != null && cleanTitle.Length > 80)
+        {
+            cleanTitle = cleanTitle[..80];
+        }
+
+        user.CanOrganizeActivities = enable;
+        user.AcademicTitle = enable ? cleanTitle : null;
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation("Etkinlik yetkisi güncellendi: UserId={UserId}, Enable={Enable}, Title={Title}, ModeratorId={ModId}",
+            id, enable, user.AcademicTitle, GetCurrentUserId());
+
+        TempData["SuccessMessage"] = enable
+            ? $"\"{user.FullName}\" artık etkinlik açabilir. (Yeni yetki, kullanıcının yeniden giriş yapmasıyla menüde görünür.)"
+            : $"\"{user.FullName}\" kullanıcısının etkinlik yetkisi kaldırıldı.";
         return RedirectToAction(nameof(Index), new { tab = "users" });
     }
 }

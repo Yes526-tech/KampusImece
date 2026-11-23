@@ -1,0 +1,65 @@
+@model KampusImece.Models.ViewModels.CreateActivityViewModel
+@{
+    ViewData["Title"] = "Etkinlik Aç";
+    var inp = "w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-100";
+}
+<div class="max-w-2xl mx-auto">
+    <form asp-action="Create" method="post" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+        <div>
+            <h1 class="text-base font-bold text-slate-900 dark:text-white">Yeni Etkinlik</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Örn: "Yıldız Park'ta çöp toplama, ardından mangal."</p>
+        </div>
+        <div asp-validation-summary="ModelOnly" class="text-xs text-rose-600"></div>
+
+        <div>
+            <label asp-for="Title" class="block text-xs font-semibold mb-1 text-slate-700 dark:text-slate-200"></label>
+            <input asp-for="Title" class="@inp" />
+            <span asp-validation-for="Title" class="text-xs text-rose-600"></span>
+        </div>
+        <div>
+            <label asp-for="Description" class="block text-xs font-semibold mb-1 text-slate-700 dark:text-slate-200"></label>
+            <textarea asp-for="Description" rows="4" class="@inp"></textarea>
+            <span asp-validation-for="Description" class="text-xs text-rose-600"></span>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+                <label asp-for="LocationName" class="block text-xs font-semibold mb-1 text-slate-700 dark:text-slate-200"></label>
+                <input asp-for="LocationName" class="@inp" />
+                <span asp-validation-for="LocationName" class="text-xs text-rose-600"></span>
+            </div>
+            <div>
+                <label asp-for="ScheduledAt" class="block text-xs font-semibold mb-1 text-slate-700 dark:text-slate-200"></label>
+                <input asp-for="ScheduledAt" type="datetime-local" class="@inp" />
+                <span asp-validation-for="ScheduledAt" class="text-xs text-rose-600"></span>
+            </div>
+        </div>
+        <div>
+            <label asp-for="Capacity" class="block text-xs font-semibold mb-1 text-slate-700 dark:text-slate-200"></label>
+            <input asp-for="Capacity" type="number" min="1" placeholder="Boş bırakırsanız sınırsız" class="@inp" />
+            <span asp-validation-for="Capacity" class="text-xs text-rose-600"></span>
+        </div>
+
+        <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 space-y-3">
+            <label class="flex items-center gap-2 text-xs font-semibold text-amber-900 dark:text-amber-200">
+                <input asp-for="FreeMealProvided" type="checkbox" id="mealToggle" class="rounded" />
+                Katılanlara ücretsiz yemek / ikram verilecek
+            </label>
+            <div id="mealBox" class="@(Model.FreeMealProvided ? "" : "hidden")">
+                <input asp-for="MealDescription" placeholder="Örn: Mangal, ayran ve meyve ikramı" class="@inp" />
+                <span asp-validation-for="MealDescription" class="text-xs text-rose-600"></span>
+            </div>
+        </div>
+
+        <div class="flex gap-2 justify-end">
+            <a asp-action="Index" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200">Vazgeç</a>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Yayınla</button>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <script>
+        document.getElementById('mealToggle').addEventListener('change', e =>
+            document.getElementById('mealBox').classList.toggle('hidden', !e.target.checked));
+    </script>
+    <partial name="_ValidationScriptsPartial" />
+}

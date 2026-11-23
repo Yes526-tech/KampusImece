@@ -2,6 +2,7 @@
     var activeController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Events";
     var activeAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
     var isMapPage = activeController == "Events" && activeAction == "Index";
+    var isLanding = activeController == "Welcome" && User.Identity?.IsAuthenticated != true;
 }
 <!DOCTYPE html>
 <html lang="tr" class="@(isMapPage ? "h-full overflow-hidden" : "min-h-full")">
@@ -123,11 +124,16 @@
                 </div>
 
                 <!-- ORTA: Modern Yeşil & Beyaz Menü -->
-                <nav class="hidden md:flex items-center gap-1.5">
+                <nav class="@(isLanding ? "hidden" : "hidden md:flex") items-center gap-1.5">
                     <a asp-controller="Events" asp-action="Index" 
                        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium transition @(activeController == "Events" ? "bg-white/20 text-white font-semibold backdrop-blur-sm shadow-sm" : "text-white/80 hover:text-white hover:bg-white/10")">
                         <i data-lucide="map" class="w-3.5 h-3.5 @(activeController == "Events" ? "text-white" : "text-emerald-200")"></i>
                         <span>Harita & İlanlar</span>
+                    </a>
+                    <a asp-controller="Activities" asp-action="Index"
+                       class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium transition @(activeController == "Activities" ? "bg-white/20 text-white font-semibold backdrop-blur-sm shadow-sm" : "text-white/80 hover:text-white hover:bg-white/10")">
+                        <i data-lucide="calendar-heart" class="w-3.5 h-3.5 @(activeController == "Activities" ? "text-white" : "text-emerald-200")"></i>
+                        <span>Etkinlikler</span>
                     </a>
                     <a asp-controller="Leaderboard" asp-action="Index" 
                        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium transition @(activeController == "Leaderboard" ? "bg-white/20 text-white font-semibold backdrop-blur-sm shadow-sm" : "text-white/80 hover:text-white hover:bg-white/10")">
@@ -255,7 +261,7 @@
     <!-- MODERN MOBİL ALT GEZİNME ÇUBUĞU (TAM 5 BUTONLU MİMARİ)   -->
     <!-- SOL 2: HARİTA, İLANLAR | ORTA: İLAN VER (+) | SAĞ 2: SIRALAMA, PROFİL -->
     <!-- ======================================================== -->
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200/80 dark:border-slate-800 shadow-[0_-4px_25px_rgba(0,0,0,0.06)] px-2 py-1.5 transition-colors">
+    <nav class="@(isLanding ? "hidden" : "md:hidden") fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200/80 dark:border-slate-800 shadow-[0_-4px_25px_rgba(0,0,0,0.06)] px-2 py-1.5 transition-colors">
         <div class="flex items-center justify-around max-w-md mx-auto relative">
             
             <!-- 1. SOL 1: HARİTA (Ana Menü - Tam Ekran Harita) -->
@@ -394,6 +400,10 @@
                         <i data-lucide="map-pin" class="w-4 h-4 text-emerald-600"></i>
                         <span class="flex-1">Kampüs İlanları ve Harita</span>
                     </a>
+                    <a asp-controller="Activities" asp-action="Index" class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium transition">
+                        <i data-lucide="calendar-heart" class="w-4 h-4 text-emerald-600"></i>
+                        <span class="flex-1">Etkinlikler</span>
+                    </a>
                     <a asp-controller="Leaderboard" asp-action="Index" class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium transition">
                         <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
                         <span class="flex-1">Gönüllü Liderlik Tablosu</span>
@@ -424,6 +434,10 @@
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs mx-auto">Kampüsteki çevre hareketine katılmak veya yeni kirlilik noktası bildirmek için giriş yapın.</p>
                     
                     <div class="mt-5 space-y-2.5">
+                        <a asp-controller="Activities" asp-action="Index" class="w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs flex items-center justify-center gap-2">
+                            <i data-lucide="calendar-heart" class="w-4 h-4 text-emerald-600"></i>
+                            <span>Etkinlikler</span>
+                        </a>
                         <a asp-controller="Auth" asp-action="Login" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm active:scale-98 transition">
                             <i data-lucide="log-in" class="w-4 h-4"></i>
                             <span>Giriş Yap</span>
