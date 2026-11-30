@@ -1,0 +1,222 @@
+@model KampusImece.Models.ViewModels.AdminEditEventViewModel
+@{
+    ViewData["Title"] = "İlan & Görselleri Düzenle - Yönetici Paneli";
+}
+
+<div class="max-w-4xl mx-auto space-y-6">
+
+    <!-- ÜST NAVİGASYON -->
+    <div class="flex items-center justify-between">
+        <a asp-action="Index" asp-route-tab="events" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-emerald-600 transition shadow-sm">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Tüm İlanlara Dön</span>
+        </a>
+        <a href="/Events/Details/@Model.Id" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 hover:text-emerald-600 transition">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span>Sitede İlanı Gör</span>
+        </a>
+    </div>
+
+    <!-- ANA FORM KARTI -->
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-colors">
+        
+        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-850/60">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-emerald-600/10 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 flex items-center justify-center">
+                    <i data-lucide="edit-3" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <h1 class="text-sm font-bold text-slate-900 dark:text-white">İlan & Görselleri Düzenle</h1>
+                    <p class="text-[11px] text-slate-400">Yönetici yetkisiyle görselleri, açıklamaları ve durumu güncelleyebilirsiniz.</p>
+                </div>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+                Koordinatör Düzenlemesi
+            </span>
+        </div>
+
+        <form asp-action="EditEvent" method="post" enctype="multipart/form-data" class="p-6 space-y-6">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+
+            <!-- GÖRSELLER YÖNETİMİ -->
+            <div class="space-y-3">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="image" class="w-4 h-4 text-emerald-600"></i>
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">İlan Fotoğrafları</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    
+                    <!-- Ana Görsel (Öncesi) -->
+                    <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-850/40 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                                Ana Görsel (Öncesi / Kirlilik)
+                            </span>
+                            <span class="text-[10px] text-slate-400">Zorunlu</span>
+                        </div>
+
+                        <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                            <img id="pagePreviewImg" src="@Model.ExistingImageUrl" alt="Ana Görsel" class="w-full h-full object-cover" />
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                                Görseli Değiştir:
+                            </label>
+                            <input type="file" 
+                                   asp-for="NewImageFile" 
+                                   accept=".jpg,.jpeg,.png,.webp" 
+                                   onchange="previewPageImage(event, 'pagePreviewImg')" 
+                                   class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 file:cursor-pointer transition cursor-pointer" />
+                            <p class="text-[10px] text-slate-400">Yeni bir dosya seçmezseniz mevcut görsel korunur.</p>
+                        </div>
+                    </div>
+
+                    <!-- Sonrası Görsel -->
+                    <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-850/40 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                Temizlik Sonrası Görsel
+                            </span>
+                            <span class="text-[10px] text-slate-400">Opsiyonel</span>
+                        </div>
+
+                        <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center">
+                            @if (!string.IsNullOrEmpty(Model.ExistingAfterImageUrl))
+                            {
+                                <img id="pagePreviewAfterImg" src="@Model.ExistingAfterImageUrl" alt="Sonrası Görsel" class="w-full h-full object-cover" />
+                                <div id="pageNoAfterImgText" class="text-center p-4 hidden">
+                                    <i data-lucide="image-off" class="w-6 h-6 text-slate-400 mx-auto mb-1"></i>
+                                    <span class="text-[11px] text-slate-400 block">Henüz sonrası fotoğrafı yok</span>
+                                </div>
+                            }
+                            else
+                            {
+                                <img id="pagePreviewAfterImg" src="" alt="Sonrası Görsel" class="w-full h-full object-cover hidden" />
+                                <div id="pageNoAfterImgText" class="text-center p-4">
+                                    <i data-lucide="image-off" class="w-6 h-6 text-slate-400 mx-auto mb-1"></i>
+                                    <span class="text-[11px] text-slate-400 block">Henüz sonrası fotoğrafı yok</span>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                                Sonrası Görseli Yükle / Güncelle:
+                            </label>
+                            <input type="file" 
+                                   asp-for="NewAfterImageFile" 
+                                   accept=".jpg,.jpeg,.png,.webp" 
+                                   onchange="previewPageImage(event, 'pagePreviewAfterImg', 'pageNoAfterImgText')" 
+                                   class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 file:cursor-pointer transition cursor-pointer" />
+                            
+                            <label class="inline-flex items-center gap-2 cursor-pointer pt-1">
+                                <input type="checkbox" asp-for="RemoveAfterImage" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+                                <span class="text-xs text-rose-600 dark:text-rose-400 font-medium">Mevcut sonrası fotoğrafını sistemden sil</span>
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- METİN VE DETAY BİLGİLERİ -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                
+                <div class="sm:col-span-2 space-y-1">
+                    <label asp-for="Title" class="block text-xs font-bold text-slate-700 dark:text-slate-300">İlan Başlığı</label>
+                    <input asp-for="Title" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                    <span asp-validation-for="Title" class="text-[11px] text-rose-500"></span>
+                </div>
+
+                <div class="sm:col-span-2 space-y-1">
+                    <label asp-for="Description" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Açıklama</label>
+                    <textarea asp-for="Description" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+                    <span asp-validation-for="Description" class="text-[11px] text-rose-500"></span>
+                </div>
+
+                <div class="space-y-1">
+                    <label asp-for="LocationName" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Konum / Bölge Adı</label>
+                    <input asp-for="LocationName" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                    <span asp-validation-for="LocationName" class="text-[11px] text-rose-500"></span>
+                </div>
+
+                <div class="space-y-1">
+                    <label asp-for="Status" class="block text-xs font-bold text-slate-700 dark:text-slate-300">İlan Durumu</label>
+                    <select asp-for="Status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <option value="0">Gönüllü Aranıyor (Açık)</option>
+                        <option value="1">Kontenjan Doldu</option>
+                        <option value="4">Temizlik Kanıtı Onay Bekliyor</option>
+                        <option value="2">Tamamlandı & Puan Dağıtıldı</option>
+                        <option value="3">İptal Edildi</option>
+                    </select>
+                </div>
+
+                <div class="space-y-1">
+                    <label asp-for="ScheduledAt" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Buluşma Tarihi</label>
+                    <input asp-for="ScheduledAt" type="datetime-local" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                </div>
+
+                <div class="space-y-1">
+                    <label asp-for="RequiredVolunteers" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Gerekli Gönüllü Sayısı</label>
+                    <input asp-for="RequiredVolunteers" type="number" min="1" max="100" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                </div>
+
+                <div class="space-y-1">
+                    <label asp-for="Latitude" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Enlem (Latitude)</label>
+                    <input asp-for="Latitude" type="number" step="0.000001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                </div>
+
+                <div class="space-y-1">
+                    <label asp-for="Longitude" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Boylam (Longitude)</label>
+                    <input asp-for="Longitude" type="number" step="0.000001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                </div>
+
+                <div class="sm:col-span-2 space-y-1">
+                    <label asp-for="CompletionNote" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Tamamlanma / Koordinatör Notu</label>
+                    <textarea asp-for="CompletionNote" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+                </div>
+
+            </div>
+
+            <!-- BUTONLAR -->
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3">
+                <a asp-action="Index" asp-route-tab="events" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold transition">
+                    İptal
+                </a>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-2 shadow-sm transition active:scale-95">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span>Değişiklikleri & Görselleri Kaydet</span>
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function previewPageImage(event, targetImgId, placeholderId) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const targetImg = document.getElementById(targetImgId);
+            const placeholder = placeholderId ? document.getElementById(placeholderId) : null;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                targetImg.src = e.target.result;
+                targetImg.classList.remove('hidden');
+                if (placeholder) {
+                    placeholder.classList.add('hidden');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    </script>
+}

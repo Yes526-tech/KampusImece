@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 using KampusImece.Models.Entities;
 
 namespace KampusImece.Models.ViewModels;
@@ -105,9 +106,13 @@ public class AdminEventItemDto
 {
     public Guid EventId { get; set; }
     public string Title { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
     public string LocationName { get; set; } = string.Empty;
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
     public string ImageUrl { get; set; } = string.Empty;
     public string? AfterImageUrl { get; set; }
+    public string? CompletionNote { get; set; }
     public string CreatorName { get; set; } = string.Empty;
     public string CreatorEmail { get; set; } = string.Empty;
     public EventStatus Status { get; set; }
@@ -124,4 +129,44 @@ public class AdminEventItemDto
     public DateTime ScheduledAt { get; set; }
     public DateTime CreatedAt { get; set; }
     public int ReportsCount { get; set; }
+}
+
+public class AdminEditEventViewModel
+{
+    [Required]
+    public Guid Id { get; set; }
+
+    [Required(ErrorMessage = "İlan başlığı zorunludur.")]
+    [StringLength(150, ErrorMessage = "Başlık en fazla 150 karakter olabilir.")]
+    public string Title { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Açıklama zorunludur.")]
+    [StringLength(2000, ErrorMessage = "Açıklama en fazla 2000 karakter olabilir.")]
+    public string Description { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Konum adı zorunludur.")]
+    [StringLength(150, ErrorMessage = "Konum adı en fazla 150 karakter olabilir.")]
+    public string LocationName { get; set; } = string.Empty;
+
+    [Range(-90.0, 90.0, ErrorMessage = "Geçerli bir enlem değeri giriniz.")]
+    public double Latitude { get; set; }
+
+    [Range(-180.0, 180.0, ErrorMessage = "Geçerli bir boylam değeri giriniz.")]
+    public double Longitude { get; set; }
+
+    [Range(1, 100, ErrorMessage = "Gerekli gönüllü sayısı 1 ile 100 arasında olmalıdır.")]
+    public int RequiredVolunteers { get; set; }
+
+    public DateTime ScheduledAt { get; set; }
+
+    public EventStatus Status { get; set; }
+
+    public string? ExistingImageUrl { get; set; }
+    public IFormFile? NewImageFile { get; set; }
+
+    public string? ExistingAfterImageUrl { get; set; }
+    public IFormFile? NewAfterImageFile { get; set; }
+    public bool RemoveAfterImage { get; set; }
+
+    public string? CompletionNote { get; set; }
 }

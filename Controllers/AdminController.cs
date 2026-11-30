@@ -113,9 +113,13 @@ public class AdminController : Controller
             {
                 EventId = e.Id,
                 Title = e.Title,
+                Description = e.Description,
                 LocationName = e.LocationName,
+                Latitude = e.Latitude,
+                Longitude = e.Longitude,
                 ImageUrl = e.ImageUrl,
                 AfterImageUrl = e.AfterImageUrl,
+                CompletionNote = e.CompletionNote,
                 CreatorName = e.Creator != null ? e.Creator.FullName : "-",
                 CreatorEmail = e.Creator != null ? e.Creator.Email : "-",
                 Status = e.Status,
@@ -347,6 +351,155 @@ public class AdminController : Controller
 
         TempData["SuccessMessage"] = "Şikayet reddedildi ve kapatıldı. İlan yayında kalmaya devam ediyor.";
         return RedirectToAction(nameof(Index), new { tab = "reports" });
+    }
+
+    /// <summary>
+    /// Düzenleme modalı için ilan verilerini JSON olarak döner (GET /Admin/GetEventForEdit/{id})
+    /// </summary>
+    [HttpGet("GetEventForEdit/{id:guid}")]
+    public async Task<IActionResult> GetEventForEdit(Guid id)
+    {
+        var ev = await _context.CleanupEvents.AsNoTracking().FirstOrDefaultAsync(e => e.Id == id);
+        if (ev == null)
+        {
+            return NotFound(new { success = false, message = "İlan bulunamadı." });
+        }
+
+        return Json(new
+        {
+            success = true,
+            id = ev.Id,
+            title = ev.Title,
+            description = ev.Description,
+            locationName = ev.LocationName,
+            latitude = ev.Latitude,
+            longitude = ev.Longitude,
+            scheduledAt = ev.ScheduledAt.ToString("yyyy-MM-ddTHH:mm"),
+            requiredVolunteers = ev.RequiredVolunteers,
+            status = (int)ev.Status,
+            imageUrl = ev.ImageUrl,
+            afterImageUrl = ev.AfterImageUrl,
+            completionNote = ev.CompletionNote ?? ""
+        });
+    }
+
+    /// <summary>
+    /// İlan düzenleme sayfası (GET /Admin/EditEvent/{id})
+    /// </summary>
+    [HttpGet("EditEvent/{id:guid}")]
+    public async Task<IActionResult> EditEvent(Guid id)
+    {
+        var ev = await _context.CleanupEvents.AsNoTracking().FirstOrDefaultAsync(e => e.Id == id);
+        if (ev == null)
+        {
+            TempData["ErrorMessage"] = "Düzenlenecek ilan bulunamadı.";
+            return RedirectToAction(nameof(Index), new { tab = "events" });
+        }
+
+        var model = new AdminEditEventViewModel
+        {
+            Id = ev.Id,
+            Title = ev.Title,
+            Description = ev.Description,
+            LocationName = ev.LocationName,
+            Latitude = ev.Latitude,
+            Longitude = ev.Longitude,
+            RequiredVolunteers = ev.RequiredVolunteers,
+            ScheduledAt = ev.ScheduledAt,
+            Status = ev.Status,
+            ExistingImageUrl = ev.ImageUrl,
+            ExistingAfterImageUrl = ev.AfterImageUrl,
+            CompletionNote = ev.CompletionNote
+        };
+
+        return View(model);
+    }
+
+    /// <summary>
+    /// İlan ve görsellerini güncelleme işlemi (POST /Admin/EditEvent)
+    /// </summary>
+    [HttpPost("EditEvent")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditEvent([FromForm] AdminEditEventViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            var firstError = ModelState.Values.SelectMany(v => v.Errors).FirstOrDefault()?.ErrorMessage ?? "Lütfen tüm zorunlu alanları doldurunuz.";
+            TempData["ErrorMessage"] = firstError;
+            return RedirectToAction(nameof(Index), new { tab = "events" });
+        }
+
+        var ev = await _context.CleanupEvents.FirstOrDefaultAsync(e => e.Id == model.Id);
+        if (ev == null)
+        {
+            TempData["ErrorMessage"] = "Güncellenecek ilan bulunamadı.";
+            return RedirectToAction(nameof(Index), new { tab = "events" });
+        }
+
+        // Ana görsel (Öncesi / Kirlilik fotoğrafı) güncelleme
+        if (model.NewImageFile != null && model.NewImageFile.Length > 0)
+        {
+            try
+            {
+                var newPath = await _fileStorageService.SaveSpotImageAsync(model.NewImageFile);
+                if (!string.IsNullOrWhiteSpace(ev.ImageUrl) && ev.ImageUrl != newPath)
+                {
+                    await _fileStorageService.DeleteImageAsync(ev.ImageUrl);
+                }
+                ev.ImageUrl = newPath;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Yönetici ana görseli yüklerken hata oluştu.");
+                TempData["ErrorMessage"] = "Ana görsel yüklenemedi: " + ex.Message;
+                return RedirectToAction(nameof(Index), new { tab = "events" });
+            }
+        }
+
+        // Sonrası görsel güncelleme / kaldırma
+        if (model.NewAfterImageFile != null && model.NewAfterImageFile.Length > 0)
+        {
+            try
+            {
+                var newAfterPath = await _fileStorageService.SaveSpotImageAsync(model.NewAfterImageFile);
+                if (!string.IsNullOrWhiteSpace(ev.AfterImageUrl) && ev.AfterImageUrl != newAfterPath)
+                {
+                    await _fileStorageService.DeleteImageAsync(ev.AfterImageUrl);
+                }
+                ev.AfterImageUrl = newAfterPath;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Yönetici sonrası görseli yüklerken hata oluştu.");
+                TempData["ErrorMessage"] = "Sonrası görsel yüklenemedi: " + ex.Message;
+                return RedirectToAction(nameof(Index), new { tab = "events" });
+            }
+        }
+        else if (model.RemoveAfterImage)
+        {
+            if (!string.IsNullOrWhiteSpace(ev.AfterImageUrl))
+            {
+                await _fileStorageService.DeleteImageAsync(ev.AfterImageUrl);
+                ev.AfterImageUrl = null;
+            }
+        }
+
+        ev.Title = model.Title.Trim();
+        ev.Description = model.Description.Trim();
+        ev.LocationName = model.LocationName.Trim();
+        ev.Latitude = model.Latitude;
+        ev.Longitude = model.Longitude;
+        ev.RequiredVolunteers = model.RequiredVolunteers;
+        ev.ScheduledAt = model.ScheduledAt;
+        ev.Status = model.Status;
+        ev.CompletionNote = string.IsNullOrWhiteSpace(model.CompletionNote) ? null : model.CompletionNote.Trim();
+
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation("Yönetici tarafından ilan güncellendi: EventId={EventId}, Title={Title}", ev.Id, ev.Title);
+
+        TempData["SuccessMessage"] = $"\"{ev.Title}\" ilanı ve görselleri başarıyla güncellendi.";
+        return RedirectToAction(nameof(Index), new { tab = "events" });
     }
 
     /// <summary>

@@ -418,6 +418,15 @@
                         }
                     }
 
+                <!-- YÖNETİCİ DÜZENLEME BUTONU (SADECE KOORDİNATÖRLER İÇİN) -->
+                @if (User.IsInRole("Coordinator"))
+                {
+                    <a href="/Admin/EditEvent/@Model.Id" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition active:scale-95">
+                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                        <span>Yönetici: İlanı & Görselleri Düzenle</span>
+                    </a>
+                }
+
                 <!-- ŞİKAYET ET / RAPORLA -->
                 <button type="button" 
                         onclick="openDetailsReportModal()" 
