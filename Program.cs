@@ -39,6 +39,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<IAiDetectionService, AiDetectionService>();
 
 // 4. Antiforgery (CSRF Koruması) Yapılandırması
 builder.Services.AddAntiforgery(options =>

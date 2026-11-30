@@ -16,6 +16,7 @@ public class EventsController : Controller
 {
     private readonly AppDbContext _context;
     private readonly IFileStorageService _fileStorageService;
+    private readonly IAiDetectionService _aiDetectionService;
     private readonly ILogger<EventsController> _logger;
 
     // Eşzamanlı son kota ve kayıt yarış durumlarını (Race Condition) engellemek için işlem kilidi
@@ -24,10 +25,12 @@ public class EventsController : Controller
     public EventsController(
         AppDbContext context,
         IFileStorageService fileStorageService,
+        IAiDetectionService aiDetectionService,
         ILogger<EventsController> logger)
     {
         _context = context;
         _fileStorageService = fileStorageService;
+        _aiDetectionService = aiDetectionService;
         _logger = logger;
     }
 
@@ -79,6 +82,8 @@ public class EventsController : Controller
         var isCreator = currentUserId.HasValue && ev.CreatorId == currentUserId.Value;
         var canComplete = currentUserId.HasValue &&
                           ev.Status != EventStatus.Cancelled &&
+                          ev.Status != EventStatus.Completed &&
+                          ev.Status != EventStatus.PendingApproval &&
                           (isCreator || hasJoined);
 
         ViewBag.CurrentUserId = currentUserId;
@@ -226,13 +231,14 @@ public class EventsController : Controller
         var dtoList = events.Select(e =>
         {
             var participantsCount = e.Participations.Count;
-            var isQuotaFull = participantsCount >= e.RequiredVolunteers || e.Status == EventStatus.QuotaFull || e.Status == EventStatus.Completed;
+            var isQuotaFull = participantsCount >= e.RequiredVolunteers || e.Status == EventStatus.QuotaFull || e.Status == EventStatus.Completed || e.Status == EventStatus.PendingApproval;
             var hasJoined = currentUserId.HasValue && e.Participations.Any(p => p.UserId == currentUserId.Value);
             var isCreator = currentUserId.HasValue && e.CreatorId == currentUserId.Value;
 
-            // Kullanıcı bu ilanın kurucusu VEYA katılımcısıysa ve ilan henüz tamamlanmamışsa tamamlayabilir
+            // Kullanıcı bu ilanın kurucusu VEYA katılımcısıysa ve ilan henüz onayda veya tamamlanmış değilse tamamlayabilir
             var canComplete = currentUserId.HasValue && 
                               e.Status != EventStatus.Completed && 
+                              e.Status != EventStatus.PendingApproval && 
                               e.Status != EventStatus.Cancelled &&
                               (isCreator || hasJoined);
 
@@ -485,9 +491,9 @@ public class EventsController : Controller
                 return NotFound(new { success = false, message = "Etkinlik bulunamadı." });
             }
 
-            if (targetEvent.Status == EventStatus.Completed || targetEvent.Status == EventStatus.Cancelled)
+            if (targetEvent.Status == EventStatus.Completed || targetEvent.Status == EventStatus.PendingApproval || targetEvent.Status == EventStatus.Cancelled)
             {
-                return BadRequest(new { success = false, message = "Bu etkinlik tamamlanmış veya iptal edilmiş olduğundan katılım değiştirilemez." });
+                return BadRequest(new { success = false, message = "Bu etkinlik tamamlanmış, onay bekliyor veya iptal edilmiş olduğundan katılım değiştirilemez." });
             }
 
             var existingParticipation = targetEvent.Participations
@@ -611,6 +617,16 @@ public class EventsController : Controller
             return NotFound(new { success = false, message = "Tamamlanmak istenen etkinlik bulunamadı." });
         }
 
+        if (targetEvent.Status == EventStatus.Completed)
+        {
+            return BadRequest(new { success = false, message = "Bu etkinlik zaten tamamlanmış durumdadır." });
+        }
+
+        if (targetEvent.Status == EventStatus.PendingApproval)
+        {
+            return BadRequest(new { success = false, message = "Bu temizlik için kanıt fotoğrafı zaten yüklenmiş ve koordinatör onayı beklemektedir." });
+        }
+
         // 1. Yetki Kontrolü: İlanın kurucusu VEYA katılan gönüllülerinden biri olmalı (ya da Koordinatör)
         bool isCreator = targetEvent.CreatorId == currentUserId.Value;
         bool isParticipant = targetEvent.Participations.Any(p => p.UserId == currentUserId.Value);
@@ -653,7 +669,8 @@ public class EventsController : Controller
                 await _fileStorageService.DeleteImageAsync(targetEvent.AfterImageUrl);
             }
 
-            targetEvent.Status = EventStatus.Completed;
+            // Sonrası fotoğrafı yüklendiğinde onay beklemeye düşer; puanlar koordinatör kabulünden sonra gelecektir
+            targetEvent.Status = EventStatus.PendingApproval;
             targetEvent.AfterImageUrl = afterImagePath;
             targetEvent.CompletedAt = DateTime.UtcNow;
             targetEvent.CompletedByUserId = currentUserId.Value;
@@ -707,7 +724,7 @@ public class EventsController : Controller
             return Ok(new
             {
                 success = true,
-                message = "Tebrikler! Temizlik kanıtlandı, tüm katılımcılar +30 Bonus Puan kazandı!",
+                message = "Temizlik kanıt fotoğrafı başarıyla yüklendi! Koordinatör onayının ardından temizlik tamamlanacak ve puanlar hesabınıza tanımlanacaktır.",
                 data = responseDto
             });
         }

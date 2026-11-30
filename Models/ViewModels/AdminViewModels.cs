@@ -24,12 +24,32 @@ public class AdminDashboardViewModel
     public int CompletedEventsCount { get; set; }
     public int PendingReportsCount { get; set; }
     public int ResolvedReportsCount { get; set; }
+    public int PendingCleanupsCount { get; set; }
 
     public List<AdminReportItemDto> Reports { get; set; } = new();
     public List<AdminUserItemDto> Users { get; set; } = new();
     public List<AdminEventItemDto> Events { get; set; } = new();
+    public List<AdminCleanupApprovalItemDto> PendingCleanups { get; set; } = new();
 
     public string ActiveTab { get; set; } = "reports";
+}
+
+public class AdminCleanupApprovalItemDto
+{
+    public Guid EventId { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string LocationName { get; set; } = string.Empty;
+    public string ImageUrl { get; set; } = string.Empty;
+    public string? AfterImageUrl { get; set; }
+    public string CreatorName { get; set; } = string.Empty;
+    public string CleanerName { get; set; } = string.Empty;
+    public string CleanerEmail { get; set; } = string.Empty;
+    public string CleanerStudentNumber { get; set; } = string.Empty;
+    public int CleanerReliability { get; set; }
+    public string? CompletionNote { get; set; }
+    public DateTime? SubmittedAt { get; set; }
+    public int ParticipantsCount { get; set; }
+    public KampusImece.Services.AiDetectionResult? AiDetection { get; set; }
 }
 
 public class AdminReportItemDto
@@ -95,6 +115,7 @@ public class AdminEventItemDto
     {
         EventStatus.Open => "Gönüllü Aranıyor",
         EventStatus.QuotaFull => "Kontenjan Doldu",
+        EventStatus.PendingApproval => "Onay Bekliyor",
         EventStatus.Completed => "Tamamlandı",
         _ => "İptal"
     };

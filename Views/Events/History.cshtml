@@ -150,6 +150,7 @@
                 @foreach (var ev in Model.MyCreatedEvents)
                 {
                     var isCompleted = ev.Status == EventStatus.Completed;
+                    var isPendingApproval = ev.Status == EventStatus.PendingApproval;
                     var isFull = ev.Status == EventStatus.QuotaFull;
                     var remaining = Math.Max(0, ev.RequiredVolunteers - ev.Participations.Count);
                     var percent = Math.Min(100, Math.Round(((double)ev.Participations.Count / ev.RequiredVolunteers) * 100));
@@ -177,6 +178,12 @@
                                 {
                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-700/90 text-white backdrop-blur shadow-sm">
                                         <i data-lucide="sparkles" class="w-2.5 h-2.5"></i> Temizlendi
+                                    </span>
+                                }
+                                else if (isPendingApproval)
+                                {
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/90 text-white backdrop-blur shadow-sm">
+                                        <i data-lucide="clock" class="w-2.5 h-2.5"></i> Onay Bekliyor
                                     </span>
                                 }
                                 else if (isFull)
@@ -327,6 +334,7 @@
                 @foreach (var ev in Model.MyParticipations)
                 {
                     var isCompleted = ev.Status == EventStatus.Completed;
+                    var isPendingApproval = ev.Status == EventStatus.PendingApproval;
 
                     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md transition-all flex flex-col overflow-hidden group">
                         
@@ -351,6 +359,12 @@
                                 {
                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-700/90 text-white backdrop-blur shadow-sm">
                                         <i data-lucide="sparkles" class="w-2.5 h-2.5"></i> Temizlendi
+                                    </span>
+                                }
+                                else if (isPendingApproval)
+                                {
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/90 text-white backdrop-blur shadow-sm">
+                                        <i data-lucide="clock" class="w-2.5 h-2.5"></i> Onay Bekliyor
                                     </span>
                                 }
                                 else

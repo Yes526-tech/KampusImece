@@ -223,17 +223,18 @@ const KampusImeceApp = {
     applyFilters: function () {
         this.filteredEvents = this.events.filter(ev => {
             const isCompleted = ev.status === 2;
+            const isPendingApproval = ev.status === 4;
             const isFull = ev.isQuotaFull || ev.status === 1;
             const remaining = Math.max(0, ev.requiredVolunteers - ev.currentParticipantsCount);
 
             // 1. Durum / Sekme Filtresi (SADECE Tümü, Açık, Az Kalan, Dolu)
             let statusMatch = true;
             if (this.activeFilter === 'open') {
-                statusMatch = !isFull && !isCompleted;
+                statusMatch = !isFull && !isCompleted && !isPendingApproval;
             } else if (this.activeFilter === 'almost-full') {
-                statusMatch = !isFull && !isCompleted && remaining <= 2 && remaining > 0;
+                statusMatch = !isFull && !isCompleted && !isPendingApproval && remaining <= 2 && remaining > 0;
             } else if (this.activeFilter === 'full') {
-                statusMatch = isFull && !isCompleted;
+                statusMatch = (isFull || isPendingApproval) && !isCompleted;
             }
 
             // 2. Arama Kelimesi Filtresi
@@ -464,18 +465,21 @@ const KampusImeceApp = {
     // KART HTML OLUŞTURUCU (Yerinde Güncelleme ve Yeniden Çizim İçin Ortak Fonksiyon)
     getCardHtml: function (ev, isAuth) {
         const isCompleted = ev.status === 2;
+        const isPendingApproval = ev.status === 4;
         const isFull = ev.isQuotaFull || ev.status === 1 || ev.currentParticipantsCount >= ev.requiredVolunteers;
         const remaining = Math.max(0, ev.requiredVolunteers - ev.currentParticipantsCount);
         const percent = Math.min(100, Math.round((ev.currentParticipantsCount / ev.requiredVolunteers) * 100));
 
         // Öncesi / Sonrası Görünüm Modu
-        const currentPhotoMode = this.photoViews[ev.id] || (isCompleted && ev.afterImageUrl ? 'after' : 'before');
+        const currentPhotoMode = this.photoViews[ev.id] || ((isCompleted || isPendingApproval) && ev.afterImageUrl ? 'after' : 'before');
         const displayImageUrl = (currentPhotoMode === 'after' && ev.afterImageUrl) ? ev.afterImageUrl : ev.imageUrl;
 
         // Durum / Kontenjan Rozeti (Sağ Üst Rozet - Açık sekmesiyle birebir aynı pill stili)
         let statusBadge = '';
         if (isCompleted) {
             statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-600 text-white shadow-sm whitespace-nowrap">Temizlendi</span>`;
+        } else if (isPendingApproval) {
+            statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500 text-white shadow-sm whitespace-nowrap flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> Onay Bekliyor</span>`;
         } else if (isFull) {
             statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-700 text-white shadow-sm whitespace-nowrap">Dolu (${ev.requiredVolunteers})</span>`;
         } else if (remaining <= 2 && remaining > 0) {
@@ -494,7 +498,17 @@ const KampusImeceApp = {
                         onclick="event.stopPropagation();" 
                         class="w-full py-3 px-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 border border-slate-200 dark:border-slate-700/80 cursor-not-allowed whitespace-nowrap select-none shadow-none">
                     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
-                    <span class="truncate">Temizlendi (Katılıma Kapalı)</span>
+                    <span class="truncate">Temizlendi (Onaylandı)</span>
+                </button>`;
+        } else if (isPendingApproval) {
+            // 1.5 ONAY BEKLEYEN İLANLAR: Katılıma kapalı, onay bekleyen rozet
+            actionBtnHtml = `
+                <button type="button" 
+                        disabled 
+                        onclick="event.stopPropagation();" 
+                        class="w-full py-3 px-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 border border-amber-200 dark:border-amber-800 cursor-not-allowed whitespace-nowrap select-none shadow-none">
+                    <i data-lucide="clock" class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0"></i>
+                    <span class="truncate">Temizlik Yapıldı (Onay Bekliyor)</span>
                 </button>`;
         } else if (ev.hasCurrentUserJoined) {
             // 2. KULLANICI ZATEN KATILMIŞSA: İsterse ayrılabilmeli

@@ -15,15 +15,18 @@ public class AdminController : Controller
 {
     private readonly AppDbContext _context;
     private readonly IFileStorageService _fileStorageService;
+    private readonly IAiDetectionService _aiDetectionService;
     private readonly ILogger<AdminController> _logger;
 
     public AdminController(
         AppDbContext context,
         IFileStorageService fileStorageService,
+        IAiDetectionService aiDetectionService,
         ILogger<AdminController> logger)
     {
         _context = context;
         _fileStorageService = fileStorageService;
+        _aiDetectionService = aiDetectionService;
         _logger = logger;
     }
 
@@ -124,6 +127,47 @@ public class AdminController : Controller
             })
             .ToListAsync();
 
+        // Onay Bekleyen Temizlikler Listesi (Sonrası Fotoğrafları)
+        var pendingCleanupsQuery = await _context.CleanupEvents
+            .Include(e => e.Creator)
+            .Include(e => e.Participations)
+                .ThenInclude(p => p.User)
+            .Where(e => e.Status == EventStatus.PendingApproval)
+            .OrderByDescending(e => e.CompletedAt ?? e.CreatedAt)
+            .ToListAsync();
+
+        var pendingCleanups = new List<AdminCleanupApprovalItemDto>();
+        foreach (var e in pendingCleanupsQuery)
+        {
+            var cleaner = (e.CompletedByUserId.HasValue 
+                ? await _context.Users.FirstOrDefaultAsync(u => u.Id == e.CompletedByUserId.Value) 
+                : null) ?? e.Creator;
+
+            AiDetectionResult? aiResult = null;
+            if (!string.IsNullOrWhiteSpace(e.AfterImageUrl))
+            {
+                aiResult = await _aiDetectionService.AnalyzeImageFileAsync(e.AfterImageUrl);
+            }
+
+            pendingCleanups.Add(new AdminCleanupApprovalItemDto
+            {
+                EventId = e.Id,
+                Title = e.Title,
+                LocationName = e.LocationName,
+                ImageUrl = e.ImageUrl,
+                AfterImageUrl = e.AfterImageUrl,
+                CreatorName = e.Creator?.FullName ?? "-",
+                CleanerName = cleaner?.FullName ?? "-",
+                CleanerEmail = cleaner?.Email ?? "-",
+                CleanerStudentNumber = cleaner?.StudentNumber ?? "-",
+                CleanerReliability = cleaner?.ReliabilityScore ?? 100,
+                CompletionNote = e.CompletionNote,
+                SubmittedAt = e.CompletedAt,
+                ParticipantsCount = e.Participations.Count,
+                AiDetection = aiResult
+            });
+        }
+
         var viewModel = new AdminDashboardViewModel
         {
             TotalUsersCount = totalUsers,
@@ -132,13 +176,81 @@ public class AdminController : Controller
             CompletedEventsCount = completedEvents,
             PendingReportsCount = pendingReports,
             ResolvedReportsCount = resolvedReports,
+            PendingCleanupsCount = pendingCleanups.Count,
             Reports = reports,
             Users = users,
             Events = events,
+            PendingCleanups = pendingCleanups,
             ActiveTab = string.IsNullOrWhiteSpace(tab) ? "reports" : tab.ToLower()
         };
 
         return View(viewModel);
+    }
+
+    /// <summary>
+    /// Temizlik kanıt fotoğrafını onayla: Etkinlik Completed durumuna geçer, puanlar verilir.
+    /// </summary>
+    [HttpPost("Cleanups/{id:guid}/Approve")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ApproveCleanup(Guid id)
+    {
+        var targetEvent = await _context.CleanupEvents
+            .Include(e => e.Participations)
+            .FirstOrDefaultAsync(e => e.Id == id);
+
+        if (targetEvent == null)
+        {
+            TempData["ErrorMessage"] = "Onaylanacak temizlik ilanı bulunamadı.";
+            return RedirectToAction(nameof(Index), new { tab = "cleanups" });
+        }
+
+        targetEvent.Status = EventStatus.Completed;
+        targetEvent.CompletedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation("Koordinatör temizlik kanıtını onayladı: {EventId}", id);
+        TempData["SuccessMessage"] = $"'{targetEvent.Title}' temizliği onaylandı! Tüm katılımcılara +30 bonus ve kanıt yükleyene +10 ekstra puan tanımlandı.";
+        return RedirectToAction(nameof(Index), new { tab = "cleanups" });
+    }
+
+    /// <summary>
+    /// Temizlik kanıt fotoğrafını reddet: Fotoğraf silinir, ilan yeniden açık/dolu duruma döner.
+    /// </summary>
+    [HttpPost("Cleanups/{id:guid}/Reject")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RejectCleanup(Guid id, [FromForm] string? rejectReason)
+    {
+        var targetEvent = await _context.CleanupEvents
+            .Include(e => e.Participations)
+            .FirstOrDefaultAsync(e => e.Id == id);
+
+        if (targetEvent == null)
+        {
+            TempData["ErrorMessage"] = "İlan bulunamadı.";
+            return RedirectToAction(nameof(Index), new { tab = "cleanups" });
+        }
+
+        if (!string.IsNullOrWhiteSpace(targetEvent.AfterImageUrl))
+        {
+            await _fileStorageService.DeleteImageAsync(targetEvent.AfterImageUrl);
+        }
+
+        targetEvent.AfterImageUrl = null;
+        targetEvent.CompletedByUserId = null;
+        targetEvent.Status = targetEvent.Participations.Count >= targetEvent.RequiredVolunteers 
+            ? EventStatus.QuotaFull 
+            : EventStatus.Open;
+
+        if (!string.IsNullOrWhiteSpace(rejectReason))
+        {
+            targetEvent.CompletionNote = $"Moderasyon Reddi: {rejectReason.Trim()}";
+        }
+
+        await _context.SaveChangesAsync();
+
+        _logger.LogWarning("Koordinatör temizlik kanıtını reddetti: {EventId}", id);
+        TempData["ErrorMessage"] = $"'{targetEvent.Title}' temizlik kanıtı reddedildi, ilan tekrar aktif hale getirildi.";
+        return RedirectToAction(nameof(Index), new { tab = "cleanups" });
     }
 
     /// <summary>

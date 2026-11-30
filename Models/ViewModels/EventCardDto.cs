@@ -23,6 +23,7 @@ public class EventCardDto
     {
         EventStatus.Open => "Gönüllü Aranıyor",
         EventStatus.QuotaFull => "Kontenjan Doldu",
+        EventStatus.PendingApproval => "Onay Bekliyor",
         EventStatus.Completed => "Temizlik Tamamlandı",
         EventStatus.Cancelled => "İptal Edildi",
         _ => "Bilinmiyor"

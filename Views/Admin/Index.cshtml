@@ -30,6 +30,20 @@
 
     <!-- METRİK KARTLARI -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <!-- Bekleyen Temizlik Onayı -->
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border @(Model.PendingCleanupsCount > 0 ? "border-amber-300 dark:border-amber-900/80 bg-amber-50/20" : "border-slate-200 dark:border-slate-800") shadow-sm transition">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Temizlik Onayı</span>
+                <div class="w-7 h-7 rounded-lg @(Model.PendingCleanupsCount > 0 ? "bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400" : "bg-slate-100 dark:bg-slate-800 text-slate-400") flex items-center justify-center">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                </div>
+            </div>
+            <div class="text-2xl font-bold @(Model.PendingCleanupsCount > 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-900 dark:text-white")">
+                @Model.PendingCleanupsCount
+            </div>
+            <p class="text-[10px] text-slate-400 mt-0.5">Onay bekleyen sonrası fotoğraflar</p>
+        </div>
+
         <!-- Bekleyen Şikayet -->
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border @(Model.PendingReportsCount > 0 ? "border-rose-300 dark:border-rose-900/80 bg-rose-50/20" : "border-slate-200 dark:border-slate-800") shadow-sm transition">
             <div class="flex items-center justify-between mb-2">
@@ -41,7 +55,7 @@
             <div class="text-2xl font-bold @(Model.PendingReportsCount > 0 ? "text-rose-600 dark:text-rose-400" : "text-slate-900 dark:text-white")">
                 @Model.PendingReportsCount
             </div>
-            <p class="text-[10px] text-slate-400 mt-0.5">İnceleme bekleyen postlar</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">İnceleme bekleyen şikayetler</p>
         </div>
 
         <!-- Toplam Kullanıcı -->
@@ -56,35 +70,34 @@
             <p class="text-[10px] text-slate-400 mt-0.5">Kayıtlı öğrenci & gönüllü</p>
         </div>
 
-        <!-- Aktif İlanlar -->
+        <!-- Tamamlanan Temizlikler -->
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm transition">
             <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Aktif İlanlar</span>
-                <div class="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Onaylı Temizlik</span>
+                <div class="w-7 h-7 rounded-lg bg-teal-50 dark:bg-teal-950/50 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                    <i data-lucide="recycle" class="w-3.5 h-3.5"></i>
                 </div>
             </div>
-            <div class="text-2xl font-bold text-slate-900 dark:text-white">@Model.ActiveEventsCount</div>
-            <p class="text-[10px] text-slate-400 mt-0.5">Gönüllü aranan veya dolan</p>
-        </div>
-
-        <!-- Çözülen Şikayetler -->
-        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm transition">
-            <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Çözülen Şikayet</span>
-                <div class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
-                    <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
-                </div>
-            </div>
-            <div class="text-2xl font-bold text-slate-900 dark:text-white">@Model.ResolvedReportsCount</div>
-            <p class="text-[10px] text-slate-400 mt-0.5">Kaldırılan uygunsuz ilanlar</p>
+            <div class="text-2xl font-bold text-teal-600 dark:text-teal-400">@Model.CompletedEventsCount</div>
+            <p class="text-[10px] text-slate-400 mt-0.5">Puanları dağıtılmış temizlik</p>
         </div>
     </div>
 
     <!-- SEKMELER (TABS) -->
-    <div class="border-b border-slate-200 dark:border-slate-800 flex items-center gap-2">
+    <div class="border-b border-slate-200 dark:border-slate-800 flex items-center gap-2 overflow-x-auto">
+        <a asp-action="Index" asp-route-tab="cleanups" 
+           class="py-2.5 px-3.5 border-b-2 text-xs font-semibold flex items-center gap-2 whitespace-nowrap transition @(Model.ActiveTab == "cleanups" ? "border-amber-500 text-amber-700 dark:text-amber-400" : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200")">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+            <span>Temizlik Kanıtı Onayları</span>
+            @if (Model.PendingCleanupsCount > 0)
+            {
+                <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-500 text-white">
+                    @Model.PendingCleanupsCount
+                </span>
+            }
+        </a>
         <a asp-action="Index" asp-route-tab="reports" 
-           class="py-2.5 px-3.5 border-b-2 text-xs font-semibold flex items-center gap-2 transition @(Model.ActiveTab == "reports" ? "border-emerald-600 text-emerald-700 dark:text-emerald-400" : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200")">
+           class="py-2.5 px-3.5 border-b-2 text-xs font-semibold flex items-center gap-2 whitespace-nowrap transition @(Model.ActiveTab == "reports" ? "border-emerald-600 text-emerald-700 dark:text-emerald-400" : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200")">
             <i data-lucide="flag" class="w-4 h-4"></i>
             <span>Şikayetler & Moderasyon</span>
             @if (Model.PendingReportsCount > 0)
@@ -95,7 +108,7 @@
             }
         </a>
         <a asp-action="Index" asp-route-tab="users" 
-           class="py-2.5 px-3.5 border-b-2 text-xs font-semibold flex items-center gap-2 transition @(Model.ActiveTab == "users" ? "border-emerald-600 text-emerald-700 dark:text-emerald-400" : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200")">
+           class="py-2.5 px-3.5 border-b-2 text-xs font-semibold flex items-center gap-2 whitespace-nowrap transition @(Model.ActiveTab == "users" ? "border-emerald-600 text-emerald-700 dark:text-emerald-400" : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200")">
             <i data-lucide="users" class="w-4 h-4"></i>
             <span>Kullanıcı Yönetimi</span>
             <span class="px-1.5 py-0.2 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
@@ -103,7 +116,7 @@
             </span>
         </a>
         <a asp-action="Index" asp-route-tab="events" 
-           class="py-2.5 px-3.5 border-b-2 text-xs font-semibold flex items-center gap-2 transition @(Model.ActiveTab == "events" ? "border-emerald-600 text-emerald-700 dark:text-emerald-400" : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200")">
+           class="py-2.5 px-3.5 border-b-2 text-xs font-semibold flex items-center gap-2 whitespace-nowrap transition @(Model.ActiveTab == "events" ? "border-emerald-600 text-emerald-700 dark:text-emerald-400" : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200")">
             <i data-lucide="layers" class="w-4 h-4"></i>
             <span>Tüm İlanlar (Postlar)</span>
             <span class="px-1.5 py-0.2 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
@@ -111,6 +124,149 @@
             </span>
         </a>
     </div>
+
+    <!-- ======================================================== -->
+    <!-- 0. SEKME: TEMİZLİK KANITI ONAYLARI (CLEANUPS)            -->
+    <!-- ======================================================== -->
+    @if (Model.ActiveTab == "cleanups")
+    {
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-colors">
+            <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                    <h2 class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+                        <span>Onay Bekleyen Temizlik Kanıtları (Öncesi / Sonrası)</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Gönüllülerin yüklediği sonrası fotoğraflarını inceleyin. Onay verdiğinizde puanlar anında tanımlanır.</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300">
+                    @Model.PendingCleanupsCount Bekliyor
+                </span>
+            </div>
+
+            <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                @if (!Model.PendingCleanups.Any())
+                {
+                    <div class="py-12 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center mb-3">
+                            <i data-lucide="check-check" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">Onay bekleyen temizlik kanıtı yok</h3>
+                        <p class="text-xs text-slate-400 mt-1">Gönüllüler bir alanı temizleyip sonrası fotoğrafı yüklediğinde burada listelenecektir.</p>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var item in Model.PendingCleanups)
+                    {
+                        <div class="p-5 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                        <i data-lucide="map-pin" class="w-4 h-4 text-emerald-600"></i>
+                                        <span>@item.Title</span>
+                                    </h3>
+                                    <p class="text-xs text-slate-500 mt-0.5">Konum: @item.LocationName • İlanı Açan: @item.CreatorName</p>
+                                </div>
+                                <div class="text-right text-[11px] text-slate-400">
+                                    Yüklenme: @(item.SubmittedAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "-")
+                                </div>
+                            </div>
+
+                            <!-- ÖNCESİ & SONRASI KARŞILAŞTIRMA GÖRSELLERİ -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <!-- Öncesi -->
+                                <div class="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-slate-50 dark:bg-slate-850">
+                                    <div class="px-3 py-1.5 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-[11px] font-bold flex items-center justify-between border-b border-rose-100 dark:border-rose-900/40">
+                                        <span>1. Kirlilik Hali (Öncesi)</span>
+                                        <span class="text-[10px] font-normal">İlk Bildirim</span>
+                                    </div>
+                                    <div class="aspect-video w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+                                        <img src="@item.ImageUrl" alt="Kirlilik Öncesi" class="w-full h-full object-cover hover:scale-105 transition-transform" />
+                                    </div>
+                                </div>
+
+                                <!-- Sonrası -->
+                                <div class="rounded-xl border border-emerald-200 dark:border-emerald-800 overflow-hidden bg-emerald-50/20 dark:bg-emerald-950/20">
+                                    <div class="px-3 py-1.5 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold flex items-center justify-between border-b border-emerald-200 dark:border-emerald-800">
+                                        <span>2. Temizlenmiş Hali (Sonrası)</span>
+                                        <span class="text-[10px] font-normal">Kanıt Fotoğrafı</span>
+                                    </div>
+                                    <div class="aspect-video w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+                                        <img src="@item.AfterImageUrl" alt="Temizlik Sonrası" class="w-full h-full object-cover hover:scale-105 transition-transform" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- YAPAY ZEKA TESPİT & DENETİM KARTI -->
+                            @if (item.AiDetection != null)
+                            {
+                                <div class="p-3.5 rounded-xl border @(item.AiDetection.IsSuspectedAi ? "bg-rose-50/70 border-rose-200 dark:bg-rose-950/40 dark:border-rose-900 text-rose-900 dark:text-rose-200" : (item.AiDetection.HasCameraExif ? "bg-emerald-50/70 border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-900 text-emerald-900 dark:text-emerald-200" : "bg-blue-50/70 border-blue-200 dark:bg-blue-950/40 dark:border-blue-900 text-blue-900 dark:text-blue-200")) text-xs">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2 font-bold">
+                                            @if (item.AiDetection.IsSuspectedAi)
+                                            {
+                                                <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600 dark:text-rose-400"></i>
+                                                <span>Yapay Zeka Şüphesi Tespit Edildi! (Güven: %@item.AiDetection.ConfidenceScore)</span>
+                                            }
+                                            else if (item.AiDetection.HasCameraExif)
+                                            {
+                                                <i data-lucide="camera" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                                                <span>Doğal Kamera Çekimi Doğrulandı (@item.AiDetection.CameraModel)</span>
+                                            }
+                                            else
+                                            {
+                                                <i data-lucide="info" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
+                                                <span>@item.AiDetection.Verdict</span>
+                                            }
+                                        </div>
+                                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md @(item.AiDetection.IsSuspectedAi ? "bg-rose-200 dark:bg-rose-900 text-rose-800 dark:text-rose-200" : "bg-emerald-200 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200")">
+                                            @(item.AiDetection.IsSuspectedAi ? "AI Uyarısı" : "Güvenli")
+                                        </span>
+                                    </div>
+                                    <p class="mt-1 text-[11px] opacity-90">@item.AiDetection.Details</p>
+                                </div>
+                            }
+
+                            <!-- TEMİZLEYEN GÖNÜLLÜ & AÇIKLAMA -->
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-700/60 text-xs">
+                                <div>
+                                    <span class="font-bold text-slate-800 dark:text-slate-200">Temizleyen / Kanıtı Yükleyen:</span>
+                                    <span class="ml-1 text-slate-700 dark:text-slate-300">@item.CleanerName (@item.CleanerStudentNumber)</span>
+                                    <span class="ml-2 text-[10px] font-medium text-emerald-700 dark:text-emerald-400">Güvenilirlik: @item.CleanerReliability</span>
+                                    @if (!string.IsNullOrWhiteSpace(item.CompletionNote))
+                                    {
+                                        <p class="mt-1 text-slate-600 dark:text-slate-400 italic">"@item.CompletionNote"</p>
+                                    }
+                                </div>
+
+                                <!-- ONAY VE RED BUTONLARI -->
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <form asp-action="RejectCleanup" asp-route-id="@item.EventId" method="post" onsubmit="return confirm('Bu temizlik fotoğrafını reddetmek ve ilanı tekrar açmak istediğinize emin misiniz?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" 
+                                                class="px-3.5 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs font-semibold hover:bg-rose-100 dark:hover:bg-rose-900/60 transition flex items-center gap-1.5">
+                                            <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+                                            <span>Reddet</span>
+                                        </button>
+                                    </form>
+
+                                    <form asp-action="ApproveCleanup" asp-route-id="@item.EventId" method="post" onsubmit="return confirm('Bu temizliği onaylayıp katılımcılara ve kanıt yükleyene puanlarını vermek istiyor musunuz?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" 
+                                                class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                                            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                            <span>Kabul Et & Puanı Ver</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    }
 
     <!-- ======================================================== -->
     <!-- 1. SEKME: ŞİKAYETLER (REPORTS)                           -->
