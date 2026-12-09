@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   db:
     image: postgres:16-alpine
@@ -8,9 +6,14 @@ services:
     environment:
       POSTGRES_DB: kampusimece_db
       POSTGRES_USER: yes
-      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgrespassword}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yes -d kampusimece_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     volumes:
       - pgdata:/var/lib/postgresql/data
 
@@ -19,12 +22,16 @@ services:
     container_name: kampusimece_web
     restart: always
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     ports:
-      - "5247:8080"
+      - "127.0.0.1:5247:10000"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
-      - ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=kampusimece_db;Username=yes;Password=postgrespassword
+      - PORT=10000
+      - ASPNETCORE_HTTP_PORTS=10000
+      - ASPNETCORE_URLS=http://0.0.0.0:10000
+      - ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=kampusimece_db;Username=yes;Password=${POSTGRES_PASSWORD:-postgrespassword}
       - EmailSettings__AdminNotificationEmail=ysert20051@gmail.com
     volumes:
       - webuploads:/app/wwwroot/uploads
