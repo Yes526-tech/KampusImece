@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: kampusimece_db
       POSTGRES_USER: yes
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgrespassword}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
     ports:
       - "127.0.0.1:5432:5432"
     healthcheck:
@@ -31,7 +31,7 @@ services:
       - PORT=10000
       - ASPNETCORE_HTTP_PORTS=10000
       - ASPNETCORE_URLS=http://0.0.0.0:10000
-      - ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=kampusimece_db;Username=yes;Password=${POSTGRES_PASSWORD:-postgrespassword}
+      - ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=kampusimece_db;Username=yes;Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
       - EmailSettings__AdminNotificationEmail=ysert20051@gmail.com
     volumes:
       - webuploads:/app/wwwroot/uploads
