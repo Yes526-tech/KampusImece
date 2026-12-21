@@ -184,14 +184,6 @@
                             <span class="hidden lg:inline">İlan Geçmişim</span>
                         </a>
                     }
-                    @if (User.IsInRole("Coordinator"))
-                    {
-                        <a asp-controller="Admin" asp-action="Index" title="Yönetim Paneli" aria-label="Yönetim Paneli"
-                           class="@navLinkBase border @(activeController == "Admin" ? "bg-amber-400 border-amber-400 text-slate-900" : "bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-300")">
-                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-                            <span class="hidden lg:inline">Yönetim Paneli</span>
-                        </a>
-                    }
                 </nav>
 
                 <!-- SAĞ: Kullanıcı Durumu & Eylemler -->
@@ -225,6 +217,16 @@
                                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                                 <span class="hidden xl:inline">Kirlilik Bildir</span>
                             </button>
+
+                            @if (User.IsInRole("Coordinator"))
+                            {
+                                <!-- Yönetim Paneli: sağda, Kirlilik Bildir'in yanında (gri rozet) -->
+                                <a asp-controller="Admin" asp-action="Index" title="Yönetim Paneli" aria-label="Yönetim Paneli"
+                                   class="@navLinkBase border @(activeController == "Admin" ? navLinkActive + " border-transparent" : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 " + navLinkIdle)">
+                                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                                    <span class="hidden lg:inline">Yönetim Paneli</span>
+                                </a>
+                            }
 
                             <div class="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-700">
                                 <div class="w-8 h-8 shrink-0 rounded-full bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 font-bold text-xs flex items-center justify-center" title="@User.Identity.Name">
