@@ -6,8 +6,8 @@
 
     // Navbar link stilleri: aktif/pasif durumda font kalınlığı aynı kalır, böylece sayfa değişince menü kaymaz
     const string navLinkBase = "inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap px-2 xl:px-3 py-1.5 rounded-full text-xs font-semibold leading-none transition-colors";
-    const string navLinkActive = "bg-white/20 text-white shadow-sm";
-    const string navLinkIdle = "text-white/80 hover:text-white hover:bg-white/10";
+    const string navLinkActive = "bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-900";
+    const string navLinkIdle = "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800";
     var isHistory = activeController == "Events" && activeAction == "History";
     var isMap = activeController == "Events" && !isHistory;
     var userInitials = User.Identity?.Name?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(x => x[0]).Take(2).Aggregate("", (c, n) => c + n) ?? "";
@@ -144,50 +144,50 @@
 <body data-authenticated="@(User.Identity?.IsAuthenticated == true ? "true" : "false")" data-user-id="@(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "")" data-user-fullname="@(User.Identity?.Name ?? "")" class="flex flex-col font-sans antialiased text-slate-800 dark:text-slate-100 bg-[#f8fafc] dark:bg-slate-950 selection:bg-emerald-500 selection:text-white transition-colors duration-200 @(isMapPage ? "h-full h-[100dvh] overflow-hidden" : "min-h-screen")">
 
     <!-- MODERN YEŞİL & BEYAZ NAVBAR (Tüm sayfalarda aynı: sabit yükseklik, tek satır etiketler) -->
-    <header id="siteHeader" class="sticky top-0 z-50 w-full shrink-0 h-[4.25rem] pt-3 text-white">
+    <header id="siteHeader" class="sticky top-0 z-50 w-full shrink-0 h-[4.25rem] pt-3 text-slate-700 dark:text-slate-200">
         <div class="max-w-7xl h-14 px-3 sm:px-4 lg:px-6 mx-auto">
-            <div class="flex items-center justify-between gap-3 h-full pl-2.5 pr-2 sm:pl-3.5 sm:pr-2.5 rounded-2xl bg-emerald-600/95 dark:bg-[#064e3b]/95 backdrop-blur-xl border border-white/15 dark:border-emerald-700/40 shadow-lg shadow-emerald-950/20 transition-colors">
+            <div class="flex items-center justify-between gap-3 h-full pl-2.5 pr-2 sm:pl-3.5 sm:pr-2.5 rounded-2xl bg-white/90 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 shadow-lg shadow-slate-900/5 dark:shadow-black/30 transition-colors">
 
                 <!-- SOL: Marka & Logo -->
                 <a asp-controller="Events" asp-action="Index" class="flex items-center gap-2.5 shrink-0 group" aria-label="Kampüsİmece ana sayfa">
-                    <div class="w-8 h-8 rounded-xl bg-white text-emerald-700 flex items-center justify-center shadow-sm transition-transform group-hover:scale-105">
-                        <i data-lucide="sprout" class="w-4 h-4 text-emerald-700"></i>
+                    <div class="w-8 h-8 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 flex items-center justify-center shadow-sm transition-transform group-hover:scale-105">
+                        <i data-lucide="sprout" class="w-4 h-4"></i>
                     </div>
                     <div class="flex items-baseline gap-1 whitespace-nowrap">
-                        <span class="text-lg font-bold tracking-tight text-white">Kampüs<span class="text-emerald-200">İmece</span></span>
-                        <span class="text-[10px] font-medium text-emerald-100/70 hidden xl:inline">selçuk</span>
+                        <span class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Kampüs<span class="text-slate-500 dark:text-slate-400">İmece</span></span>
+                        <span class="text-[10px] font-medium text-slate-400 hidden xl:inline">selçuk</span>
                     </div>
                 </a>
 
                 <!-- ORTA: Menü (md-lg arası sadece ikon + ipucu, lg ve üstü ikon + tek satır etiket) -->
-                <nav class="hidden md:flex items-center gap-0.5 min-w-0 p-1 rounded-full bg-black/10 dark:bg-black/20" aria-label="Ana menü">
+                <nav class="hidden md:flex items-center gap-1.5 lg:gap-2 xl:gap-3 min-w-0" aria-label="Ana menü">
                     <a asp-controller="Events" asp-action="Index" title="Harita & İlanlar" aria-label="Harita & İlanlar"
                        class="@navLinkBase @(isMap ? navLinkActive : navLinkIdle)">
-                        <i data-lucide="map" class="w-3.5 h-3.5 @(isMap ? "text-white" : "text-emerald-200")"></i>
+                        <i data-lucide="map" class="w-3.5 h-3.5"></i>
                         <span class="hidden lg:inline">Harita &amp; İlanlar</span>
                     </a>
                     <a asp-controller="Activities" asp-action="Index" title="Etkinlikler" aria-label="Etkinlikler"
                        class="@navLinkBase @(activeController == "Activities" ? navLinkActive : navLinkIdle)">
-                        <i data-lucide="calendar-heart" class="w-3.5 h-3.5 @(activeController == "Activities" ? "text-white" : "text-emerald-200")"></i>
+                        <i data-lucide="calendar-heart" class="w-3.5 h-3.5"></i>
                         <span class="hidden lg:inline">Etkinlikler</span>
                     </a>
                     <a asp-controller="Leaderboard" asp-action="Index" title="Liderlik Sıralaması" aria-label="Liderlik Sıralaması"
                        class="@navLinkBase @(activeController == "Leaderboard" ? navLinkActive : navLinkIdle)">
-                        <i data-lucide="trophy" class="w-3.5 h-3.5 @(activeController == "Leaderboard" ? "text-amber-300" : "text-emerald-200")"></i>
+                        <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
                         <span class="hidden lg:inline">Liderlik Sıralaması</span>
                     </a>
                     @if (User.Identity?.IsAuthenticated == true)
                     {
                         <a asp-controller="Events" asp-action="History" title="İlan Geçmişim" aria-label="İlan Geçmişim"
                            class="@navLinkBase @(isHistory ? navLinkActive : navLinkIdle)">
-                            <i data-lucide="history" class="w-3.5 h-3.5 @(isHistory ? "text-white" : "text-emerald-200")"></i>
+                            <i data-lucide="history" class="w-3.5 h-3.5"></i>
                             <span class="hidden lg:inline">İlan Geçmişim</span>
                         </a>
                     }
                     @if (User.IsInRole("Coordinator"))
                     {
                         <a asp-controller="Admin" asp-action="Index" title="Yönetim Paneli" aria-label="Yönetim Paneli"
-                           class="@navLinkBase border @(activeController == "Admin" ? "bg-amber-400 border-amber-400 text-slate-900" : "bg-amber-400/20 border-amber-300/30 text-amber-200 hover:bg-amber-400/30")">
+                           class="@navLinkBase border @(activeController == "Admin" ? "bg-amber-400 border-amber-400 text-slate-900" : "bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-300")">
                             <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
                             <span class="hidden lg:inline">Yönetim Paneli</span>
                         </a>
@@ -201,13 +201,13 @@
                     <div class="md:hidden flex items-center gap-2">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <button type="button" onclick="openMobileProfileDrawer()" aria-label="Profil menüsü" class="w-8 h-8 rounded-xl bg-white/20 text-white font-bold text-xs flex items-center justify-center border border-white/30 backdrop-blur-sm">
+                            <button type="button" onclick="openMobileProfileDrawer()" aria-label="Profil menüsü" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 font-bold text-xs flex items-center justify-center">
                                 @userInitials
                             </button>
                         }
                         else
                         {
-                            <a asp-controller="Auth" asp-action="Login" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 text-white text-xs font-semibold whitespace-nowrap hover:bg-white/30 transition">
+                            <a asp-controller="Auth" asp-action="Login" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white bg-slate-900 hover:bg-slate-700 dark:text-slate-900 dark:bg-white dark:hover:bg-slate-200 text-xs font-semibold whitespace-nowrap transition">
                                 <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
                                 <span>Giriş Yap</span>
                             </a>
@@ -221,24 +221,24 @@
                             <button type="button"
                                     onclick="if(window.openCreateModal){ window.openCreateModal(); } else { window.location.href='/?openModal=true'; }"
                                     title="Kirlilik Bildir" aria-label="Kirlilik Bildir"
-                                    class="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs font-bold leading-none text-emerald-800 bg-white hover:bg-emerald-50 transition shadow-sm active:scale-95">
-                                <i data-lucide="plus" class="w-3.5 h-3.5 text-emerald-700"></i>
+                                    class="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs font-bold leading-none text-white bg-slate-900 hover:bg-slate-700 dark:text-slate-900 dark:bg-white dark:hover:bg-slate-200 transition shadow-sm active:scale-95">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                                 <span class="hidden xl:inline">Kirlilik Bildir</span>
                             </button>
 
-                            <div class="flex items-center gap-2 pl-2 border-l border-white/20">
-                                <div class="w-8 h-8 shrink-0 rounded-xl bg-white/20 text-white font-bold text-xs flex items-center justify-center border border-white/30 backdrop-blur-sm" title="@User.Identity.Name">
+                            <div class="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-700">
+                                <div class="w-8 h-8 shrink-0 rounded-full bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 font-bold text-xs flex items-center justify-center" title="@User.Identity.Name">
                                     @userInitials
                                 </div>
                                 <div class="hidden 2xl:flex flex-col text-left max-w-[10rem]">
-                                    <span class="text-xs font-semibold text-white leading-tight truncate">@User.Identity.Name</span>
-                                    <span class="text-[10px] text-emerald-100/80">@(User.IsInRole("Coordinator") ? "Koordinatör" : "Gönüllü")</span>
+                                    <span class="text-xs font-semibold text-slate-900 dark:text-white leading-tight truncate">@User.Identity.Name</span>
+                                    <span class="text-[10px] text-slate-500 dark:text-slate-400">@(User.IsInRole("Coordinator") ? "Koordinatör" : "Gönüllü")</span>
                                 </div>
 
                                 <form asp-controller="Auth" asp-action="Logout" method="post" class="inline-flex">
                                     @Html.AntiForgeryToken()
                                     <button type="submit" title="Güvenli Çıkış" aria-label="Güvenli Çıkış"
-                                            class="p-1.5 rounded-full text-white/80 hover:text-white hover:bg-white/15 transition">
+                                            class="p-1.5 rounded-full text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                                         <i data-lucide="log-out" class="w-4 h-4"></i>
                                     </button>
                                 </form>
@@ -247,11 +247,11 @@
                         else
                         {
                             <a asp-controller="Auth" asp-action="Login"
-                               class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold leading-none whitespace-nowrap text-white/90 hover:text-white hover:bg-white/10 transition">
+                               class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold leading-none whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                                 Giriş Yap
                             </a>
                             <a asp-controller="Auth" asp-action="Register"
-                               class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold leading-none whitespace-nowrap text-emerald-800 bg-white hover:bg-emerald-50 transition shadow-sm active:scale-95">
+                               class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold leading-none whitespace-nowrap text-white bg-slate-900 hover:bg-slate-700 dark:text-slate-900 dark:bg-white dark:hover:bg-slate-200 transition shadow-sm active:scale-95">
                                 Gönüllü Ol
                             </a>
                         }
