@@ -3,6 +3,14 @@
     var activeAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
     var isMapPage = activeController == "Events" && activeAction == "Index";
     var isLanding = activeController == "Welcome" && User.Identity?.IsAuthenticated != true;
+
+    // Navbar link stilleri: aktif/pasif durumda font kalınlığı aynı kalır, böylece sayfa değişince menü kaymaz
+    const string navLinkBase = "inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap px-2 xl:px-3 py-1.5 rounded-full text-xs font-semibold leading-none transition-colors";
+    const string navLinkActive = "bg-white/20 text-white shadow-sm";
+    const string navLinkIdle = "text-white/80 hover:text-white hover:bg-white/10";
+    var isHistory = activeController == "Events" && activeAction == "History";
+    var isMap = activeController == "Events" && !isHistory;
+    var userInitials = User.Identity?.Name?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(x => x[0]).Take(2).Aggregate("", (c, n) => c + n) ?? "";
 }
 <!DOCTYPE html>
 <html lang="tr" class="@(isMapPage ? "h-full overflow-hidden" : "min-h-full")">
@@ -60,6 +68,33 @@
         html {
             scrollbar-gutter: stable;
         }
+        /* Masaüstünde kaydırma çubuğu alanı her sayfada ayrılsın: kısa/uzun sayfa geçişlerinde navbar kaymasın */
+        @@media (min-width: 768px) {
+            html { overflow-y: scroll !important; }
+        }
+        /* Lucide ikonları SVG'ye dönüşmeden önce de yer kaplasın: yüklenirken navbar ve butonlar kaymasın */
+        :where(i[data-lucide]) { display: inline-block; flex-shrink: 0; }
+        /* Yatay kayan filtre çubuklarında kaydırma çubuğunu gizle */
+        .scrollbar-none { scrollbar-width: none; }
+        .scrollbar-none::-webkit-scrollbar { display: none; }
+        /* KVKK modal: segment sekmeler ve bölüm kartları */
+        .kvkk-tab { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-width: 0; padding: .625rem .75rem; border-radius: .75rem; font-size: .8125rem; font-weight: 600; line-height: 1; color: #64748b; transition: background-color .15s, color .15s, box-shadow .15s; }
+        .kvkk-tab:hover { color: #0f172a; }
+        .kvkk-tab.is-active { background: #fff; color: #047857; box-shadow: 0 1px 3px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.06); }
+        .dark .kvkk-tab { color: #94a3b8; }
+        .dark .kvkk-tab:hover { color: #fff; }
+        .dark .kvkk-tab.is-active { background: #334155; color: #6ee7b7; }
+        .kvkk-section { display: flex; align-items: flex-start; gap: .875rem; padding: 1rem 1.125rem; border-radius: 1rem; border: 1px solid #e2e8f0; background: #fff; }
+        .dark .kvkk-section { border-color: #1e293b; background: rgba(30,41,59,.4); }
+        .kvkk-num { width: 1.75rem; height: 1.75rem; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; background: #ecfdf5; color: #047857; font-size: .75rem; font-weight: 700; }
+        .dark .kvkk-num { background: rgba(16,185,129,.12); color: #6ee7b7; }
+        .kvkk-title { font-size: .875rem; font-weight: 700; color: #0f172a; margin-bottom: .25rem; }
+        .dark .kvkk-title { color: #f1f5f9; }
+        .kvkk-text { font-size: .8125rem; line-height: 1.6; color: #475569; }
+        .dark .kvkk-text { color: #cbd5e1; }
+        /* Navbar: Tailwind CDN yüklenmeden önce bile sabit yükseklik ve tek satır */
+        #siteHeader { height: 4.25rem; }
+        #siteHeader a, #siteHeader button, #siteHeader span { white-space: nowrap; }
         .leaflet-pane { z-index: 10 !important; }
         .leaflet-top, .leaflet-bottom { z-index: 15 !important; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -108,112 +143,102 @@
 </head>
 <body data-authenticated="@(User.Identity?.IsAuthenticated == true ? "true" : "false")" data-user-id="@(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "")" data-user-fullname="@(User.Identity?.Name ?? "")" class="flex flex-col font-sans antialiased text-slate-800 dark:text-slate-100 bg-[#f8fafc] dark:bg-slate-950 selection:bg-emerald-500 selection:text-white transition-colors duration-200 @(isMapPage ? "h-full h-[100dvh] overflow-hidden" : "min-h-screen")">
 
-    <!-- MODERN YEŞİL & BEYAZ NAVBAR -->
-    <header class="sticky top-0 z-50 w-full shrink-0 h-16 bg-emerald-600 dark:bg-[#064e3b] border-b border-emerald-500/40 dark:border-emerald-900/60 shadow-sm transition-colors text-white">
-        <div class="max-w-7xl px-5 sm:px-8 md:px-10 lg:px-12 mx-auto">
-            <div class="flex items-center justify-between h-16">
+    <!-- MODERN YEŞİL & BEYAZ NAVBAR (Tüm sayfalarda aynı: sabit yükseklik, tek satır etiketler) -->
+    <header id="siteHeader" class="sticky top-0 z-50 w-full shrink-0 h-[4.25rem] pt-3 text-white">
+        <div class="max-w-7xl h-14 px-3 sm:px-4 lg:px-6 mx-auto">
+            <div class="flex items-center justify-between gap-3 h-full pl-2.5 pr-2 sm:pl-3.5 sm:pr-2.5 rounded-2xl bg-emerald-600/95 dark:bg-[#064e3b]/95 backdrop-blur-xl border border-white/15 dark:border-emerald-700/40 shadow-lg shadow-emerald-950/20 transition-colors">
 
-                <!-- SOL: Marka & Logo (Yeşil & Beyaz) -->
-                <div class="flex items-center gap-3">
-                    <a asp-controller="Events" asp-action="Index" class="flex items-center gap-2.5 group">
-                        <div class="w-8 h-8 rounded-xl bg-white text-emerald-700 flex items-center justify-center shadow-sm transition-transform group-hover:scale-105">
-                            <i data-lucide="sprout" class="w-4 h-4 text-emerald-700"></i>
-                        </div>
-                        <div class="flex items-baseline gap-1">
-                            <span class="text-lg font-bold tracking-tight text-white">Kampüs<span class="text-emerald-200">İmece</span></span>
-                            <span class="text-[10px] font-medium text-emerald-100/70 hidden sm:inline">selçuk</span>
-                        </div>
-                    </a>
-                </div>
+                <!-- SOL: Marka & Logo -->
+                <a asp-controller="Events" asp-action="Index" class="flex items-center gap-2.5 shrink-0 group" aria-label="Kampüsİmece ana sayfa">
+                    <div class="w-8 h-8 rounded-xl bg-white text-emerald-700 flex items-center justify-center shadow-sm transition-transform group-hover:scale-105">
+                        <i data-lucide="sprout" class="w-4 h-4 text-emerald-700"></i>
+                    </div>
+                    <div class="flex items-baseline gap-1 whitespace-nowrap">
+                        <span class="text-lg font-bold tracking-tight text-white">Kampüs<span class="text-emerald-200">İmece</span></span>
+                        <span class="text-[10px] font-medium text-emerald-100/70 hidden xl:inline">selçuk</span>
+                    </div>
+                </a>
 
-                <!-- ORTA: Modern Yeşil & Beyaz Menü -->
-                <nav class="hidden md:flex items-center gap-1.5">
-                    <a asp-controller="Events" asp-action="Index" 
-                       class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium transition @(activeController == "Events" ? "bg-white/20 text-white font-semibold backdrop-blur-sm shadow-sm" : "text-white/80 hover:text-white hover:bg-white/10")">
-                        <i data-lucide="map" class="w-3.5 h-3.5 @(activeController == "Events" ? "text-white" : "text-emerald-200")"></i>
-                        <span>Harita & İlanlar</span>
+                <!-- ORTA: Menü (md-lg arası sadece ikon + ipucu, lg ve üstü ikon + tek satır etiket) -->
+                <nav class="hidden md:flex items-center gap-0.5 min-w-0 p-1 rounded-full bg-black/10 dark:bg-black/20" aria-label="Ana menü">
+                    <a asp-controller="Events" asp-action="Index" title="Harita & İlanlar" aria-label="Harita & İlanlar"
+                       class="@navLinkBase @(isMap ? navLinkActive : navLinkIdle)">
+                        <i data-lucide="map" class="w-3.5 h-3.5 @(isMap ? "text-white" : "text-emerald-200")"></i>
+                        <span class="hidden lg:inline">Harita &amp; İlanlar</span>
                     </a>
-                    <a asp-controller="Activities" asp-action="Index"
-                       class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium transition @(activeController == "Activities" ? "bg-white/20 text-white font-semibold backdrop-blur-sm shadow-sm" : "text-white/80 hover:text-white hover:bg-white/10")">
+                    <a asp-controller="Activities" asp-action="Index" title="Etkinlikler" aria-label="Etkinlikler"
+                       class="@navLinkBase @(activeController == "Activities" ? navLinkActive : navLinkIdle)">
                         <i data-lucide="calendar-heart" class="w-3.5 h-3.5 @(activeController == "Activities" ? "text-white" : "text-emerald-200")"></i>
-                        <span>Etkinlikler</span>
+                        <span class="hidden lg:inline">Etkinlikler</span>
                     </a>
-                    <a asp-controller="Leaderboard" asp-action="Index" 
-                       class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium transition @(activeController == "Leaderboard" ? "bg-white/20 text-white font-semibold backdrop-blur-sm shadow-sm" : "text-white/80 hover:text-white hover:bg-white/10")">
+                    <a asp-controller="Leaderboard" asp-action="Index" title="Liderlik Sıralaması" aria-label="Liderlik Sıralaması"
+                       class="@navLinkBase @(activeController == "Leaderboard" ? navLinkActive : navLinkIdle)">
                         <i data-lucide="trophy" class="w-3.5 h-3.5 @(activeController == "Leaderboard" ? "text-amber-300" : "text-emerald-200")"></i>
-                        <span>Liderlik Sıralaması</span>
+                        <span class="hidden lg:inline">Liderlik Sıralaması</span>
                     </a>
                     @if (User.Identity?.IsAuthenticated == true)
                     {
-                        <a asp-controller="Events" asp-action="History" 
-                           class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium transition @(activeController == "Events" && activeAction == "History" ? "bg-white/20 text-white font-semibold backdrop-blur-sm shadow-sm" : "text-white/80 hover:text-white hover:bg-white/10")">
-                            <i data-lucide="history" class="w-3.5 h-3.5 @(activeController == "Events" && activeAction == "History" ? "text-white" : "text-emerald-200")"></i>
-                            <span>İlan Geçmişim</span>
+                        <a asp-controller="Events" asp-action="History" title="İlan Geçmişim" aria-label="İlan Geçmişim"
+                           class="@navLinkBase @(isHistory ? navLinkActive : navLinkIdle)">
+                            <i data-lucide="history" class="w-3.5 h-3.5 @(isHistory ? "text-white" : "text-emerald-200")"></i>
+                            <span class="hidden lg:inline">İlan Geçmişim</span>
                         </a>
                     }
                     @if (User.IsInRole("Coordinator"))
                     {
-                        <a asp-controller="Admin" asp-action="Index" 
-                           class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium transition @(activeController == "Admin" ? "bg-amber-400 text-slate-900 font-bold shadow-sm" : "bg-amber-400/20 text-amber-200 hover:bg-amber-400/30 border border-amber-300/30")">
+                        <a asp-controller="Admin" asp-action="Index" title="Yönetim Paneli" aria-label="Yönetim Paneli"
+                           class="@navLinkBase border @(activeController == "Admin" ? "bg-amber-400 border-amber-400 text-slate-900" : "bg-amber-400/20 border-amber-300/30 text-amber-200 hover:bg-amber-400/30")">
                             <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-                            <span>Yönetim Paneli</span>
+                            <span class="hidden lg:inline">Yönetim Paneli</span>
                         </a>
                     }
                 </nav>
 
                 <!-- SAĞ: Kullanıcı Durumu & Eylemler -->
-                <div class="flex items-center">
-                    
-                    <!-- MOBİLDE HIZLI GİRİŞ / PROFİL BUTONU -->
+                <div class="flex items-center shrink-0">
+
+                    <!-- MOBİL: Hızlı Giriş / Profil -->
                     <div class="md:hidden flex items-center gap-2">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <button type="button" onclick="openMobileProfileDrawer()" class="w-8 h-8 rounded-xl bg-white/20 text-white font-bold text-xs flex items-center justify-center border border-white/30 backdrop-blur-sm">
-                                @(User.Identity.Name?.Split(' ').Select(x => x[0]).Take(2).Aggregate("", (c, n) => c + n))
+                            <button type="button" onclick="openMobileProfileDrawer()" aria-label="Profil menüsü" class="w-8 h-8 rounded-xl bg-white/20 text-white font-bold text-xs flex items-center justify-center border border-white/30 backdrop-blur-sm">
+                                @userInitials
                             </button>
                         }
                         else
                         {
-                            <a asp-controller="Auth" asp-action="Login" class="px-3 py-1.5 rounded-xl bg-white/20 text-white text-xs font-semibold hover:bg-white/30 transition">
-                                Giriş
+                            <a asp-controller="Auth" asp-action="Login" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 text-white text-xs font-semibold whitespace-nowrap hover:bg-white/30 transition">
+                                <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+                                <span>Giriş Yap</span>
                             </a>
                         }
                     </div>
 
-                    <!-- MASAÜSTÜ GİRİŞ & PROFİL ALANI (Mobilde Gizli: hidden md:flex) -->
-                    <div class="hidden md:flex items-center gap-2.5">
+                    <!-- MASAÜSTÜ: Giriş & Profil -->
+                    <div class="hidden md:flex items-center gap-2">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <button type="button" 
-                                    onclick="if(window.openCreateModal){ window.openCreateModal(); } else { window.location.href='/?openModal=true'; }" 
-                                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-emerald-800 bg-white hover:bg-emerald-50 transition shadow-sm active:scale-95">
+                            <button type="button"
+                                    onclick="if(window.openCreateModal){ window.openCreateModal(); } else { window.location.href='/?openModal=true'; }"
+                                    title="Kirlilik Bildir" aria-label="Kirlilik Bildir"
+                                    class="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs font-bold leading-none text-emerald-800 bg-white hover:bg-emerald-50 transition shadow-sm active:scale-95">
                                 <i data-lucide="plus" class="w-3.5 h-3.5 text-emerald-700"></i>
-                                <span>Kirlilik Bildir</span>
+                                <span class="hidden xl:inline">Kirlilik Bildir</span>
                             </button>
 
                             <div class="flex items-center gap-2 pl-2 border-l border-white/20">
-                                <div class="w-8 h-8 rounded-xl bg-white/20 text-white font-bold text-xs flex items-center justify-center border border-white/30 backdrop-blur-sm">
-                                    @(User.Identity.Name?.Split(' ').Select(x => x[0]).Take(2).Aggregate("", (c, n) => c + n))
+                                <div class="w-8 h-8 shrink-0 rounded-xl bg-white/20 text-white font-bold text-xs flex items-center justify-center border border-white/30 backdrop-blur-sm" title="@User.Identity.Name">
+                                    @userInitials
                                 </div>
-                                <div class="hidden lg:flex flex-col text-left">
-                                    <span class="text-xs font-semibold text-white leading-tight">@User.Identity.Name</span>
-                                    @if (User.IsInRole("Coordinator"))
-                                    {
-                                        <a asp-controller="Admin" asp-action="Index" class="text-[10px] text-amber-200 hover:text-white font-medium hover:underline flex items-center gap-0.5">
-                                            <span>Koordinatör (Panel)</span>
-                                        </a>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-[10px] text-emerald-100/80">Gönüllü</span>
-                                    }
+                                <div class="hidden 2xl:flex flex-col text-left max-w-[10rem]">
+                                    <span class="text-xs font-semibold text-white leading-tight truncate">@User.Identity.Name</span>
+                                    <span class="text-[10px] text-emerald-100/80">@(User.IsInRole("Coordinator") ? "Koordinatör" : "Gönüllü")</span>
                                 </div>
 
-                                <form asp-controller="Auth" asp-action="Logout" method="post" class="inline">
+                                <form asp-controller="Auth" asp-action="Logout" method="post" class="inline-flex">
                                     @Html.AntiForgeryToken()
-                                    <button type="submit" 
-                                            title="Güvenli Çıkış"
-                                            class="p-1.5 rounded-xl text-white/80 hover:text-white hover:bg-white/15 transition">
+                                    <button type="submit" title="Güvenli Çıkış" aria-label="Güvenli Çıkış"
+                                            class="p-1.5 rounded-full text-white/80 hover:text-white hover:bg-white/15 transition">
                                         <i data-lucide="log-out" class="w-4 h-4"></i>
                                     </button>
                                 </form>
@@ -221,12 +246,12 @@
                         }
                         else
                         {
-                            <a asp-controller="Auth" asp-action="Login" 
-                               class="px-3 py-1.5 rounded-xl text-xs font-medium text-white/90 hover:text-white hover:bg-white/10 transition">
+                            <a asp-controller="Auth" asp-action="Login"
+                               class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold leading-none whitespace-nowrap text-white/90 hover:text-white hover:bg-white/10 transition">
                                 Giriş Yap
                             </a>
-                            <a asp-controller="Auth" asp-action="Register" 
-                               class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-emerald-800 bg-white hover:bg-emerald-50 transition shadow-sm active:scale-95">
+                            <a asp-controller="Auth" asp-action="Register"
+                               class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold leading-none whitespace-nowrap text-emerald-800 bg-white hover:bg-emerald-50 transition shadow-sm active:scale-95">
                                 Gönüllü Ol
                             </a>
                         }
@@ -237,17 +262,17 @@
     </header>
 
     <!-- ANA İÇERİK ALANI -->
-    <main class="w-full @(isMapPage ? "flex-1 min-h-0 max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-3 sm:py-4 overflow-hidden flex flex-col pb-20 md:pb-4" : "flex-1 max-w-7xl mx-auto px-5 sm:px-8 md:px-10 lg:px-12 py-8 sm:py-10 pb-28 md:pb-14")">
+    <main class="w-full @(isMapPage ? "flex-1 min-h-0 max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-3 sm:py-4 overflow-hidden flex flex-col pb-20 md:pb-4" : "flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 pb-28 md:pb-14")">
         @RenderBody()
     </main>
 
     <!-- MINIMALIST FOOTER (HER ZAMAN EN ALTTA) -->
     <footer class="@(isMapPage ? "hidden" : "border-t border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 mt-auto transition-colors pb-24 md:pb-0 shrink-0")">
-        <div class="max-w-7xl mx-auto px-5 sm:px-8 md:px-10 lg:px-12 py-6 sm:py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
                 <div class="flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>© 2026 Kampüsİmece — Selçuk Üniversitesi Topluma Hizmet Projesi</span>
+                    <span>© 2026 Kampüsİmece</span>
                 </div>
                 <div class="flex items-center gap-4 text-xs font-medium">
                     <button type="button" onclick="openGlobalKvkkModal('kvkk')" class="text-slate-600 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 transition">
@@ -461,90 +486,101 @@
         </div>
     </div>
 
-    <!-- GLOBAL MINIMAL KVKK MODAL -->
-    <div id="globalKvkkModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
-        <div class="relative w-full max-w-xl bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-blue-200 dark:border-blue-900/60 overflow-hidden my-8">
-            <div class="flex items-center justify-between px-5 py-4 border-b border-blue-100 dark:border-blue-900/40 bg-blue-900 text-white">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
-                    <h3 class="text-sm font-bold text-white" id="globalKvkkModalTitle">KVKK Aydınlatma Metni</h3>
+    <!-- GLOBAL KVKK MODAL (Modern: ferah boşluklar, segment sekmeler, mobilde alttan açılır) -->
+    <div id="globalKvkkModal" class="fixed inset-0 z-[60] hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm sm:p-6" onclick="if (event.target === this) closeGlobalKvkkModal()">
+        <div class="relative w-full sm:max-w-2xl max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl ring-1 ring-slate-900/5 dark:ring-white/10 overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="globalKvkkModalTitle">
+
+            <!-- Başlık -->
+            <div class="flex items-start justify-between gap-4 px-5 sm:px-7 pt-6 pb-5">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-11 h-11 shrink-0 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center ring-1 ring-emerald-600/10">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight" id="globalKvkkModalTitle">Gizlilik ve KVKK</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Kişisel verilerinizi nasıl işlediğimizi açıklıyoruz.</p>
+                    </div>
                 </div>
-                <button type="button" onclick="closeGlobalKvkkModal()" class="p-1 text-blue-200 hover:text-white rounded-lg hover:bg-blue-800 transition">
+                <button type="button" onclick="closeGlobalKvkkModal()" aria-label="Kapat" class="w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
 
-            <!-- Tab Seçimi -->
-            <div class="flex border-b border-blue-100 dark:border-blue-900/40 px-5 pt-2 gap-2 text-xs font-medium bg-blue-50/50 dark:bg-blue-950/30">
-                <button type="button" id="tabBtnKvkk" onclick="switchGlobalKvkkTab('kvkk')" 
-                        class="pb-2 px-2.5 border-b-2 border-emerald-600 text-emerald-700 dark:text-emerald-400 font-bold transition">
-                    Aydınlatma Metni
-                </button>
-                <button type="button" id="tabBtnConsent" onclick="switchGlobalKvkkTab('consent')" 
-                        class="pb-2 px-2.5 border-b-2 border-transparent text-blue-900 dark:text-blue-200 hover:text-emerald-700 dark:hover:text-emerald-400 font-semibold transition">
-                    Açık Rıza Beyanı
-                </button>
-                <button type="button" id="tabBtnCookie" onclick="switchGlobalKvkkTab('cookie')" 
-                        class="pb-2 px-2.5 border-b-2 border-transparent text-blue-900 dark:text-blue-200 hover:text-emerald-700 dark:hover:text-emerald-400 font-semibold transition">
-                    Çerez Politikası
-                </button>
+            <!-- Segment Sekmeler -->
+            <div class="px-5 sm:px-7">
+                <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80" role="tablist">
+                    <button type="button" id="tabBtnKvkk" onclick="switchGlobalKvkkTab('kvkk')" role="tab" class="kvkk-tab">
+                        <i data-lucide="file-text" class="w-4 h-4 hidden sm:inline-block"></i>
+                        <span class="sm:hidden">Aydınlatma</span><span class="hidden sm:inline">Aydınlatma Metni</span>
+                    </button>
+                    <button type="button" id="tabBtnConsent" onclick="switchGlobalKvkkTab('consent')" role="tab" class="kvkk-tab">
+                        <i data-lucide="badge-check" class="w-4 h-4 hidden sm:inline-block"></i>
+                        <span class="sm:hidden">Açık Rıza</span><span class="hidden sm:inline">Açık Rıza Beyanı</span>
+                    </button>
+                    <button type="button" id="tabBtnCookie" onclick="switchGlobalKvkkTab('cookie')" role="tab" class="kvkk-tab">
+                        <i data-lucide="cookie" class="w-4 h-4 hidden sm:inline-block"></i>
+                        <span class="sm:hidden">Çerezler</span><span class="hidden sm:inline">Çerez Politikası</span>
+                    </button>
+                </div>
             </div>
 
             <!-- İçerik -->
-            <div class="p-5 space-y-3.5 max-h-[55vh] overflow-y-auto text-xs leading-relaxed">
+            <div class="flex-1 min-h-0 overflow-y-auto px-5 sm:px-7 py-5 text-sm leading-relaxed">
                 <div id="tabContentKvkk" class="space-y-3">
-                    <div class="p-3.5 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 font-medium flex items-center gap-2">
-                        <i data-lucide="info" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                    <div class="flex items-start gap-3 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-900 dark:text-emerald-200">
+                        <i data-lucide="info" class="w-4 h-4 mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400"></i>
                         <span>Bu bilgilendirme, 6698 sayılı KVKK Madde 10 gereği hazırlanmıştır.</span>
                     </div>
-                    <div class="p-3.5 bg-blue-50/60 dark:bg-blue-950/40 rounded-xl border border-blue-100 dark:border-blue-900/50">
-                        <h4 class="font-bold text-blue-950 dark:text-blue-200 text-xs mb-1 flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            1. Veri Sorumlusu
-                        </h4>
-                        <p class="text-blue-900/90 dark:text-blue-100 pl-3.5">Selçuk Üniversitesi Kampüsİmece Topluma Hizmet Platformu.</p>
+                    <div class="kvkk-section">
+                        <span class="kvkk-num">1</span>
+                        <div>
+                            <h4 class="kvkk-title">Veri Sorumlusu</h4>
+                            <p class="kvkk-text">Selçuk Üniversitesi Kampüsİmece Topluma Hizmet Platformu.</p>
+                        </div>
                     </div>
-                    <div class="p-3.5 bg-blue-50/60 dark:bg-blue-950/40 rounded-xl border border-blue-100 dark:border-blue-900/50">
-                        <h4 class="font-bold text-blue-950 dark:text-blue-200 text-xs mb-1 flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            2. İşlenen Veriler
-                        </h4>
-                        <p class="text-blue-900/90 dark:text-blue-100 pl-3.5">Ad Soyad, Öğrenci No, Kurumsal E-posta (@@ogr.selcuk.edu.tr), gönüllülük etkinlik katılım kayıtları ve saha temizlik fotoğrafları.</p>
+                    <div class="kvkk-section">
+                        <span class="kvkk-num">2</span>
+                        <div>
+                            <h4 class="kvkk-title">İşlenen Veriler</h4>
+                            <p class="kvkk-text">Ad Soyad, Öğrenci No, Kurumsal E-posta (@@ogr.selcuk.edu.tr), gönüllülük etkinlik katılım kayıtları ve saha temizlik fotoğrafları.</p>
+                        </div>
                     </div>
-                    <div class="p-3.5 bg-blue-50/60 dark:bg-blue-950/40 rounded-xl border border-blue-100 dark:border-blue-900/50">
-                        <h4 class="font-bold text-blue-950 dark:text-blue-200 text-xs mb-1 flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            3. Güvenlik & Kriptografik Koruma
-                        </h4>
-                        <p class="text-blue-900/90 dark:text-blue-100 pl-3.5">Kişisel şifreler PBKDF2-SHA256 ile tuzlanarak saklanır. Öğrenci numaraları kamuya açık tablolarda otomatik olarak maskelenir. Onayınız SHA-256 denetim iziyle PostgreSQL veritabanımızda güvence altındadır.</p>
+                    <div class="kvkk-section">
+                        <span class="kvkk-num">3</span>
+                        <div>
+                            <h4 class="kvkk-title">Güvenlik &amp; Kriptografik Koruma</h4>
+                            <p class="kvkk-text">Kişisel şifreler PBKDF2-SHA256 ile tuzlanarak saklanır. Öğrenci numaraları kamuya açık tablolarda otomatik olarak maskelenir. Onayınız SHA-256 denetim iziyle PostgreSQL veritabanımızda güvence altındadır.</p>
+                        </div>
                     </div>
                 </div>
 
                 <div id="tabContentConsent" class="hidden space-y-3">
-                    <div class="p-3.5 bg-blue-50/60 dark:bg-blue-950/40 rounded-xl border border-blue-100 dark:border-blue-900/50">
-                        <h4 class="font-bold text-blue-950 dark:text-blue-200 text-xs mb-1 flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            Açık Rıza Beyanı
-                        </h4>
-                        <p class="text-blue-900/90 dark:text-blue-100 pl-3.5">Kampüsİmece platformuna kayıt olurken paylaştığım verilerimin çevre ve gönüllülük faaliyetlerinin koordinasyonu amacıyla 6698 sayılı Kanun kapsamında işlenmesine açık rızam ile izin veriyorum.</p>
+                    <div class="kvkk-section">
+                        <span class="kvkk-num"><i data-lucide="badge-check" class="w-3.5 h-3.5"></i></span>
+                        <div>
+                            <h4 class="kvkk-title">Açık Rıza Beyanı</h4>
+                            <p class="kvkk-text">Kampüsİmece platformuna kayıt olurken paylaştığım verilerimin çevre ve gönüllülük faaliyetlerinin koordinasyonu amacıyla 6698 sayılı Kanun kapsamında işlenmesine açık rızam ile izin veriyorum.</p>
+                        </div>
                     </div>
                 </div>
 
                 <div id="tabContentCookie" class="hidden space-y-3">
-                    <div class="p-3.5 bg-blue-50/60 dark:bg-blue-950/40 rounded-xl border border-blue-100 dark:border-blue-900/50">
-                        <h4 class="font-bold text-blue-950 dark:text-blue-200 text-xs mb-1 flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            Çerez Politikası
-                        </h4>
-                        <p class="text-blue-900/90 dark:text-blue-100 pl-3.5">Platformumuzda yalnızca güvenli oturum ve CSRF koruması için zorunlu teknik çerezler kullanılmaktadır. Üçüncü taraf reklam çerezi bulunmaz.</p>
+                    <div class="kvkk-section">
+                        <span class="kvkk-num"><i data-lucide="cookie" class="w-3.5 h-3.5"></i></span>
+                        <div>
+                            <h4 class="kvkk-title">Çerez Politikası</h4>
+                            <p class="kvkk-text">Platformumuzda yalnızca güvenli oturum ve CSRF koruması için zorunlu teknik çerezler kullanılmaktadır. Üçüncü taraf reklam çerezi bulunmaz.</p>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="flex items-center justify-between px-5 py-3 border-t border-blue-100 dark:border-blue-900/40 bg-blue-50/50 dark:bg-blue-950/30">
-                <span class="text-[11px] text-blue-950 dark:text-blue-200 font-semibold">Selçuk Üniversitesi • Kampüsİmece</span>
-                <button type="button" onclick="closeGlobalKvkkModal()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
-                    Anladım / Kapat
+            <!-- Alt Bilgi -->
+            <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 px-5 sm:px-7 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900">
+                <span class="text-xs text-slate-500 dark:text-slate-400 text-center sm:text-left">Selçuk Üniversitesi · Kampüsİmece</span>
+                <button type="button" onclick="closeGlobalKvkkModal()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold whitespace-nowrap shadow-sm transition active:scale-[0.98]">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span>Anladım</span>
                 </button>
             </div>
         </div>
@@ -637,10 +673,12 @@
                 const content = document.getElementById('tabContent' + t.charAt(0).toUpperCase() + t.slice(1));
                 if (btn && content) {
                     if (t === tab) {
-                        btn.className = 'pb-2 px-2.5 border-b-2 border-emerald-600 text-emerald-700 dark:text-emerald-400 font-bold transition';
+                        btn.classList.add('is-active');
+                        btn.setAttribute('aria-selected', 'true');
                         content.classList.remove('hidden');
                     } else {
-                        btn.className = 'pb-2 px-2.5 border-b-2 border-transparent text-blue-900 dark:text-blue-200 hover:text-emerald-700 dark:hover:text-emerald-400 font-semibold transition';
+                        btn.classList.remove('is-active');
+                        btn.setAttribute('aria-selected', 'false');
                         content.classList.add('hidden');
                     }
                 }

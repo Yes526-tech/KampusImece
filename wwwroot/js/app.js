@@ -97,7 +97,7 @@ const KampusImeceApp = {
             window.switchMobileTab('cards');
         } else {
             // Mobilde varsayılan görünüm Harita
-            if (window.innerWidth < 1024) {
+            if (window.innerWidth < 768) {
                 window.switchMobileTab('map');
             }
         }
@@ -186,8 +186,9 @@ const KampusImeceApp = {
     // 3. FİLTRELEME & ARAMA MANTIĞI
     setupFilters: function () {
         const filterButtons = document.querySelectorAll('.filter-tab-btn');
-        const activeClasses = ['bg-white', 'dark:bg-emerald-600', 'text-emerald-800', 'dark:text-white', 'shadow-sm', 'font-semibold', 'border', 'border-slate-200/60', 'dark:border-transparent'];
-        const inactiveClasses = ['text-slate-600', 'dark:text-slate-400', 'hover:text-slate-900', 'dark:hover:text-white', 'hover:bg-white/60', 'dark:hover:bg-slate-800', 'font-medium'];
+        // Kenarlık ve font kalınlığı her durumda aynı: sekme değişince butonlar kaymaz
+        const activeClasses = ['bg-white', 'dark:bg-emerald-600', 'text-emerald-800', 'dark:text-white', 'shadow-sm', 'border-slate-200/60', 'dark:border-transparent'];
+        const inactiveClasses = ['border-transparent', 'text-slate-600', 'dark:text-slate-400', 'hover:text-slate-900', 'dark:hover:text-white', 'hover:bg-white/60', 'dark:hover:bg-slate-800'];
 
         filterButtons.forEach(btn => {
             btn.addEventListener('click', () => {
@@ -446,7 +447,7 @@ const KampusImeceApp = {
             <div class="col-span-full pt-8 pb-8 text-center text-xs text-slate-400 dark:text-slate-500 border-t border-slate-200/60 dark:border-slate-800 mt-6">
                 <div class="flex items-center justify-center gap-2 mb-1.5 font-medium">
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>© 2026 Kampüsİmece — Selçuk Üniversitesi Topluma Hizmet Projesi</span>
+                    <span>© 2026 Kampüsİmece</span>
                 </div>
                 <div class="flex items-center justify-center gap-3 text-[11px]">
                     <button type="button" onclick="openGlobalKvkkModal('kvkk')" class="hover:underline">KVKK Aydınlatma</button>
@@ -1915,7 +1916,7 @@ const KampusImeceApp = {
 
         // Mobilde eğer kartlar sekmesi gizliyse, otomatik olarak kartlar sekmesine geçir
         const cardsTabBtn = document.getElementById('tabBtnCards');
-        if (cardsTabBtn && window.innerWidth < 1024) {
+        if (cardsTabBtn && window.innerWidth < 768) {
             cardsTabBtn.click();
         }
 
